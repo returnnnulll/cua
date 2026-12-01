@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CUA 学术会议 · 交互风格实验室</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700;900&family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   BASE RESET
+   ============================================================ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  min-height:100vh;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--font-body);
+  font-size:16px;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  transition:background .5s ease,color .5s ease;
+  overflow-x:hidden;
+}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
+img,svg{display:block;max-width:100%}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:2px}
+
+/* ============================================================
+   TOKENS — SCHEME 1: CLINICAL PRECISION 临床精密（医学期刊）
+   ============================================================ */
+body[data-scheme="clinical"]{
+  --bg:#F3F5F6;
+  --surface:#FFFFFF;
+  --ink:#14232B;
+  --ink-soft:#4B5F6A;
+  --accent:#0B6E8A;
+  --accent-2:#B23C32;
+  --line:#CBD6DB;
+  --line-soft:#E2E8EB;
+  --radius:0px;
+  --shadow:none;
+  --font-display:'DM Serif Display','Noto Serif SC',Georgia,serif;
+  --font-body:'Noto Sans SC',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,monospace;
+  --pad:clamp(20px,5vw,72px);
+}
+/* SCHEME 2: OPERATING THEATRE 手术剧场（深色电影感） */
+body[data-scheme="theatre"]{
+  --bg:#070C11;
+  --surface:#101A22;
+  --ink:#E8F4F4;
+  --ink-soft:#90A7AC;
+  --accent:#35E0C0;
+  --accent-2:#FF6A55;
+  --line:rgba(53,224,192,.22);
+  --line-soft:rgba(255,255,255,.08);
+  --radius:2px;
+  --shadow:0 0 40px rgba(53,224,192,.10);
+  --font-display:'Space Grotesk','Noto Sans SC','Arial Black',sans-serif;
+  --font-body:'Noto Sans SC',system-ui,sans-serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,monospace;
+  --pad:clamp(20px,6vw,88px);
+}
+/* SCHEME 3: EASTERN SCHOLARSHIP 东方学术（宣纸朱印） */
+body[data-scheme="eastern"]{
+  --bg:#F1EBDD;
+  --surface:#F8F3E7;
+  --ink:#2A241C;
+  --ink-soft:#6C6152;
+  --accent:#A33129;
+  --accent-2:#8A6E3C;
+  --line:#CDBE9C;
+  --line-soft:#DDD0B4;
+  --radius:0px;
+  --shadow:none;
+  --font-display:'Noto Serif SC','Songti SC','STSong',serif;
+  --font-body:'Noto Serif SC','Songti SC',serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,monospace;
+  --pad:clamp(22px,6vw,80px);
+}
+/* SCHEME 4: CIVIC ASSEMBLY 活力集会（当代会议海报） */
+body[data-scheme="assembly"]{
+  --bg:#F6F3ED;
+  --surface:#FFFFFF;
+  --ink:#16213B;
+  --ink-soft:#586077;
+  --accent:#FF5538;
+  --accent-2:#2EC4B6;
+  --line:#E4DED2;
+  --line-soft:#EEE9DF;
+  --radius:16px;
+  --shadow:0 8px 0 rgba(22,33,59,.06);
+  --font-display:'Space Grotesk','Noto Sans SC','Arial Black',sans-serif;
+  --font-body:'Noto Sans SC',system-ui,sans-serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,monospace;
+  --pad:clamp(20px,5vw,68px);
+}
+
+/* ============================================================
+   STYLE LAB SWITCHER （风格切换控制台）
+   ============================================================ */
+.lab{
+  position:fixed;left:50%;bottom:22px;transform:translateX(-50%);
+  z-index:1000;width:min(92vw,760px);
+  background:rgba(16,22,28,.94);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  border:1px solid rgba(255,255,255,.14);
+  border-radius:14px;
+  box-shadow:0 18px 50px rgba(0,0,0,.35);
+  padding:9px 10px;
+  color:#E9EFF1;
+}
+.lab__top{display:flex;align-items:center;gap:12px;padding:2px 6px 9px}
+.lab__title{font:600 11px/1 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:#8FB7C4;white-space:nowrap}
+.lab__desc{font-size:11px;color:#A9B7BC;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lab__row{display:flex;gap:6px;flex-wrap:wrap}
+.scheme-btn{
+  flex:1 1 0;min-width:120px;
+  display:flex;align-items:center;gap:8px;
+  padding:9px 12px;border-radius:9px;
+  background:rgba(255,255,255,.05);
+  border:1px solid transparent;
+  transition:background .2s,border-color .2s,transform .2s;
+  text-align:left;
+}
+.scheme-btn:hover{background:rgba(255,255,255,.11);transform:translateY(-1px)}
+.scheme-btn[aria-pressed="true"]{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.32)}
+.scheme-btn__dot{width:11px;height:11px;border-radius:50%;flex:0 0 auto;border:1px solid rgba(255,255,255,.4)}
+.scheme-btn__num{font:600 10px var(--font-mono);color:#7E949C}
+.scheme-btn__name{font-size:12.5px;font-weight:700;white-space:nowrap}
+.scheme-btn[data-set="clinical"] .scheme-btn__dot{background:#0B6E8A}
+.scheme-btn[data-set="theatre"] .scheme-btn__dot{background:#35E0C0}
+.scheme-btn[data-set="eastern"] .scheme-btn__dot{background:#A33129}
+.scheme-btn[data-set="assembly"] .scheme-btn__dot{background:#FF5538}
+.lab__foot{display:flex;align-items:center;justify-content:space-between;padding:8px 6px 1px;gap:10px}
+.lang-switch{display:flex;gap:3px;background:rgba(255,255,255,.06);border-radius:7px;padding:3px}
+.lang-switch button{font:600 10px var(--font-mono);padding:4px 9px;border-radius:5px;color:#93A4AA;letter-spacing:.06em}
+.lang-switch button[aria-pressed="true"]{background:rgba(255,255,255,.16);color:#fff}
+.lab__hint{font:400 10px var(--font-mono);color:#6F838A}
+
+/* ============================================================
+   SHELL / MASTHEAD
+   ============================================================ */
+.page{max-width:1440px;margin:0 auto;padding:0 var(--pad) 160px}
+.masthead{
+  display:flex;align-items:center;justify-content:space-between;gap:24px;
+  padding:26px 0;
+  border-bottom:1px solid var(--line);
+  position:relative;
+}
+.brand{display:flex;align-items:center;gap:13px}
+.brand__mark{
+  width:46px;height:46px;display:grid;place-items:center;
+  font:700 15px var(--font-mono);letter-spacing:-.04em;
+  border:1.5px solid var(--accent);color:var(--accent);
+  transition:all .4s;
+}
+.brand__txt strong{display:block;font:700 15px/1.25 var(--font-display);letter-spacing:.01em}
+.brand__txt span{display:block;font-size:10.5px;color:var(--ink-soft);letter-spacing:.08em;margin-top:3px}
+.nav{display:flex;align-items:center;gap:30px}
+.nav a{font-size:13px;font-weight:500;color:var(--ink-soft);position:relative;transition:color .2s}
+.nav a::after{content:"";position:absolute;left:0;bottom:-6px;width:0;height:1px;background:var(--accent);transition:width .25s}
+.nav a:hover{color:var(--accent)}
+.nav a:hover::after{width:100%}
+.masthead__meta{font:500 11px var(--font-mono);color:var(--ink-soft);letter-spacing:.05em;display:flex;align-items:center;gap:8px}
+.pulse{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 var(--accent)}50%{opacity:.6;box-shadow:0 0 0 6px transparent}}
+
+/* ============================================================
+   HERO
+   ============================================================ */
+.hero{
+  display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(24px,4vw,64px);
+  align-items:center;
+  padding:clamp(48px,8vw,104px) 0 clamp(44px,6vw,80px);
+  position:relative;
+}
+.hero__eyebrow{
+  display:inline-flex;align-items:center;gap:10px;
+  font:600 11px var(--font-mono);letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent);margin-bottom:22px;
+}
+.hero__eyebrow::before{content:"";width:26px;height:1px;background:var(--accent)}
+.hero__year{
+  font:400 clamp(52px,8vw,110px)/.92 var(--font-display);
+  letter-spacing:-.03em;margin-bottom:6px;
+}
+.hero__year em{font-style:italic;color:var(--accent)}
+.hero__title{
+  font:700 clamp(30px,4.4vw,58px)/1.18 var(--font-display);
+  letter-spacing:-.01em;margin-bottom:8px;
+}
+.hero__theme{
+  font:400 clamp(17px,2vw,23px)/1.4 var(--font-display);
+  color:var(--accent);font-style:italic;margin-bottom:22px;
+  max-width:100%;overflow-wrap:break-word;
+}
+.hero__lede{font-size:14px;line-height:1.85;color:var(--ink-soft);max-width:46ch;margin-bottom:28px}
+.hero__cta{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.btn{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:13px 22px;font-size:13px;font-weight:700;
+  border-radius:var(--radius);transition:transform .2s,background .2s,color .2s,box-shadow .2s;
+}
+.btn:hover{transform:translateY(-2px)}
+.btn--primary{background:var(--accent);color:#fff}
+.btn--primary:hover{box-shadow:0 8px 22px color-mix(in srgb,var(--accent) 35%,transparent)}
+.btn--ghost{border:1px solid var(--line);color:var(--ink)}
+.btn--ghost:hover{border-color:var(--accent);color:var(--accent)}
+.btn__arrow{font-size:16px;transition:transform .2s}
+.btn:hover .btn__arrow{transform:translate(2px,-2px)}
+
+/* HERO ART — 每种风格展示不同视觉构件 */
+.hero__art{position:relative;aspect-ratio:1/1;width:100%;display:grid;place-items:center}
+.art{width:100%;height:100%;display:none;position:relative}
+body[data-scheme="clinical"] .art--clinical{display:block}
+body[data-scheme="theatre"] .art--theatre{display:block}
+body[data-scheme="eastern"] .art--eastern{display:block}
+body[data-scheme="assembly"] .art--assembly{display:block}
+
+/* Clinical art: 坐标网格 + 数据卡 */
+.art--clinical{position:relative}
+.art--clinical .grid-bg{position:absolute;inset:0;background-image:linear-gradient(var(--line-soft) 1px,transparent 1px),linear-gradient(90deg,var(--line-soft) 1px,transparent 1px);background-size:30px 30px;mask-image:radial-gradient(circle,#000 30%,transparent 72%)}
+.art--clinical .dossier{
+  position:absolute;inset:8% 4%;background:var(--surface);border:1px solid var(--line);
+  padding:26px 28px;display:flex;flex-direction:column;justify-content:center;box-shadow:8px 8px 0 var(--line-soft);
+}
+.art--clinical .dossier h4{font:600 10px var(--font-mono);letter-spacing:.16em;color:var(--accent);text-transform:uppercase;margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.dossier__row{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line-soft)}
+.dossier__row:last-child{border-bottom:none}
+.dossier__row dt{font:500 10px var(--font-mono);letter-spacing:.06em;color:var(--ink-soft);text-transform:uppercase}
+.dossier__row dd{font:600 12.5px var(--font-mono);text-align:right}
+
+/* Theatre art: 同心光环 + 声波 */
+.art--theatre .rings{position:absolute;inset:0;display:grid;place-items:center}
+.art--theatre .ring{position:absolute;border:1px solid var(--line);border-radius:50%;animation:breathe 5s ease-in-out infinite}
+.art--theatre .ring:nth-child(1){width:42%;height:42%}
+.art--theatre .ring:nth-child(2){width:64%;height:64%;animation-delay:.5s}
+.art--theatre .ring:nth-child(3){width:86%;height:86%;animation-delay:1s}
+.art--theatre .ring:nth-child(4){width:100%;height:100%;animation-delay:1.5s}
+@keyframes breathe{0%,100%{transform:scale(1);opacity:.35}50%{transform:scale(1.05);opacity:.9}}
+.art--theatre .core{position:absolute;left:50%;top:50%;width:33%;height:33%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 35% 35%,var(--accent),transparent 70%);filter:blur(2px);animation:corepulse 4s infinite}
+@keyframes corepulse{0%,100%{opacity:.45}50%{opacity:1}}
+.art--theatre .scope{position:absolute;inset:0;display:grid;place-items:center}
+.art--theatre .scope svg{width:100%;height:100%}
+.art--theatre .scope path{fill:none;stroke:var(--accent);stroke-width:1.5;opacity:.75;stroke-dasharray:600;stroke-dashoffset:600;animation:trace 4s linear infinite}
+@keyframes trace{to{stroke-dashoffset:-600}}
+.art--theatre .tag{position:absolute;bottom:6%;left:50%;transform:translateX(-50%);font:600 10px var(--font-mono);letter-spacing:.2em;color:var(--accent);white-space:nowrap}
+
+/* Eastern art: 印章 + 水墨圆 + 竖排 */
+.art--eastern{position:relative}
+.art--eastern .ink-circle{position:absolute;inset:12%;border-radius:50%;background:radial-gradient(circle at 38% 36%,rgba(163,49,41,.12),rgba(163,49,41,.02) 60%,transparent 70%);border:1px solid var(--line-soft)}
+.art--eastern .vert{position:absolute;top:8%;right:14%;writing-mode:vertical-rl;font:600 15px var(--font-display);letter-spacing:.34em;color:var(--ink);height:76%}
+.art--eastern .vert-sub{position:absolute;top:14%;left:14%;writing-mode:vertical-rl;font:500 10px var(--font-mono);letter-spacing:.3em;color:var(--ink-soft);height:60%}
+.eastern-seal{
+  position:absolute;right:9%;bottom:9%;width:74px;height:74px;
+  background:var(--accent);color:#F8F3E7;
+  display:grid;place-items:center;text-align:center;
+  font:700 17px/1.15 var(--font-display);letter-spacing:.06em;
+  transform:rotate(-6deg);box-shadow:inset 0 0 0 3px var(--accent),inset 0 0 0 4px rgba(248,243,231,.55);
+}
+.eastern-seal span{writing-mode:vertical-rl}
+
+/* Assembly art: 几何拼贴 */
+.art--assembly{position:relative}
+.art--assembly .shape{position:absolute;transition:transform .3s}
+.art--assembly .blob1{width:56%;height:56%;left:0;top:0;background:var(--accent);border-radius:50% 50% 50% 8%}
+.art--assembly .blob2{width:52%;height:52%;right:0;bottom:0;background:var(--accent-2);border-radius:50%}
+.art--assembly .bar{width:78%;height:14%;left:11%;top:43%;background:var(--ink);transform:rotate(-7deg)}
+.art--assembly .dot{width:16%;height:16%;right:8%;top:8%;background:#FFC947;border-radius:50%;border:3px solid var(--ink)}
+.art--assembly .sticker{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(4deg);
+  background:#fff;border:3px solid var(--ink);border-radius:999px;
+  padding:10px 20px;font:700 13px var(--font-display);white-space:nowrap;
+  box-shadow:5px 5px 0 var(--ink);
+}
+
+/* ============================================================
+   MEETINGS
+   ============================================================ */
+.section{padding:clamp(52px,7vw,92px) 0;border-top:1px solid var(--line)}
+.section__head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:44px;flex-wrap:wrap}
+.section__kicker{font:600 11px var(--font-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
+.section__title{font:700 clamp(26px,3.4vw,42px)/1.12 var(--font-display);letter-spacing:-.01em}
+.section__sub{font-size:13px;color:var(--ink-soft);max-width:38ch}
+
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,2.2vw,28px)}
+.card{
+  position:relative;display:flex;flex-direction:column;
+  min-height:280px;padding:26px;
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius);box-shadow:var(--shadow);
+  transition:transform .3s,box-shadow .3s,border-color .3s,background .3s;
+  overflow:hidden;
+}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--accent);transform:scaleY(0);transform-origin:top;transition:transform .3s}
+.card:hover{transform:translateY(-6px);border-color:var(--accent)}
+.card:hover::before{transform:scaleY(1)}
+.card__no{font:600 11px var(--font-mono);letter-spacing:.1em;color:var(--accent);margin-bottom:auto}
+.card__title{font:700 20px/1.35 var(--font-display);margin:16px 0 8px;letter-spacing:-.01em}
+.card__en{font:400 11px var(--font-mono);letter-spacing:.04em;color:var(--ink-soft);text-transform:uppercase;margin-bottom:22px}
+.card__foot{display:flex;justify-content:space-between;align-items:center;gap:14px;padding-top:16px;border-top:1px solid var(--line-soft)}
+.card__meta{display:flex;flex-direction:column;gap:4px}
+.card__city{font-size:14px;font-weight:700}
+.card__date{font:500 10.5px var(--font-mono);color:var(--ink-soft)}
+.card__go{width:36px;height:36px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;font-size:15px;transition:all .2s}
+.card:hover .card__go{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* ============================================================
+   ABOUT / HOSTS
+   ============================================================ */
+.about{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,5vw,80px);align-items:center}
+.about__quote{font:400 clamp(24px,3.2vw,40px)/1.34 var(--font-display);letter-spacing:-.01em}
+.about__quote em{font-style:italic;color:var(--accent)}
+.about__by{font:500 11px var(--font-mono);color:var(--ink-soft);letter-spacing:.06em;margin-top:20px}
+.hosts{display:grid;gap:0}
+.host{display:flex;align-items:baseline;gap:16px;padding:15px 0;border-bottom:1px solid var(--line-soft)}
+.host:last-child{border-bottom:none}
+.host__tag{font:600 10px var(--font-mono);letter-spacing:.1em;color:var(--accent);min-width:56px}
+.host__name{font-size:14px;font-weight:600}
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+.foot{padding-top:clamp(40px,5vw,64px);border-top:1px solid var(--line);margin-top:clamp(48px,7vw,88px)}
+.foot__grid{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap;align-items:flex-start}
+.foot__big{font:700 clamp(28px,5vw,60px)/1 var(--font-display);letter-spacing:-.03em;color:var(--ink);opacity:.9}
+.foot__col h5{font:600 10px var(--font-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
+.foot__col p{font-size:12.5px;line-height:1.9;color:var(--ink-soft)}
+.foot__bar{margin-top:36px;padding-top:18px;border-top:1px solid var(--line-soft);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font:400 10px var(--font-mono);color:var(--ink-soft);letter-spacing:.04em}
+
+/* ============================================================
+   SCHEME-SPECIFIC STRUCTURAL TWEAKS （真正的风格差异）
+   ============================================================ */
+
+/* ---- THEATRE: 戏剧化居中大标题、暗色光晕、发光卡片 ---- */
+body[data-scheme="theatre"]{background-image:radial-gradient(ellipse 70% 50% at 50% -10%,rgba(53,224,192,.13),transparent 60%),radial-gradient(ellipse 50% 40% at 100% 100%,rgba(255,106,85,.06),transparent 60%)}
+body[data-scheme="theatre"] .masthead{border-bottom-color:var(--line-soft)}
+body[data-scheme="theatre"] .brand__mark{border-radius:50%;border-width:2px;box-shadow:0 0 18px rgba(53,224,192,.35)}
+body[data-scheme="theatre"] .hero{grid-template-columns:1.25fr .75fr}
+body[data-scheme="theatre"] .hero__year{color:var(--accent);text-shadow:0 0 28px rgba(53,224,192,.3)}
+body[data-scheme="theatre"] .hero__title{font-size:clamp(34px,5.3vw,70px);font-weight:700;text-transform:uppercase;letter-spacing:-.02em}
+body[data-scheme="theatre"] .hero__theme{color:#fff;font-style:normal;font-weight:500}
+body[data-scheme="theatre"] .hero__eyebrow{color:var(--accent-2)}
+body[data-scheme="theatre"] .hero__eyebrow::before{background:var(--accent-2)}
+body[data-scheme="theatre"] .btn--primary{box-shadow:0 0 24px rgba(53,224,192,.28)}
+body[data-scheme="theatre"] .card{background:linear-gradient(160deg,rgba(53,224,192,.05),transparent 60%),var(--surface)}
+body[data-scheme="theatre"] .card:hover{box-shadow:0 0 30px rgba(53,224,192,.16);border-color:var(--accent)}
+body[data-scheme="theatre"] .card__go{border-color:var(--line);color:var(--accent)}
+body[data-scheme="theatre"] .section__kicker{color:var(--accent-2)}
+body[data-scheme="theatre"] .about__quote em{color:var(--accent-2)}
+body[data-scheme="theatre"] .pulse{box-shadow:0 0 10px var(--accent)}
+
+/* ---- EASTERN: 中轴对称、双边框、印章、竖排点缀 ---- */
+body[data-scheme="eastern"] .page{position:relative}
+body[data-scheme="eastern"] .page::before{content:"";position:absolute;inset:0 12px;pointer-events:none;border-left:1px solid var(--line-soft);border-right:1px solid var(--line-soft)}
+body[data-scheme="eastern"] .masthead{flex-direction:column;gap:18px;text-align:center;padding:32px 0}
+body[data-scheme="eastern"] .nav{gap:22px}
+body[data-scheme="eastern"] .brand__mark{border-radius:50%;border-width:2px;background:var(--accent);color:var(--surface);width:52px;height:52px}
+body[data-scheme="eastern"] .hero{grid-template-columns:.9fr 1.1fr;gap:20px}
+body[data-scheme="eastern"] .hero__eyebrow{letter-spacing:.3em;justify-content:center;width:100%}
+body[data-scheme="eastern"] .hero__eyebrow::before{display:none}
+body[data-scheme="eastern"] .hero__year{font-size:clamp(46px,7vw,92px);letter-spacing:.06em;color:var(--ink)}
+body[data-scheme="eastern"] .hero__year em{color:var(--accent)}
+body[data-scheme="eastern"] .hero__title{font-weight:900;letter-spacing:.04em;font-size:clamp(27px,3.6vw,48px)}
+body[data-scheme="eastern"] .hero__theme{font-style:normal;color:var(--accent-2);letter-spacing:.14em;font-size:clamp(15px,1.8vw,20px)}
+body[data-scheme="eastern"] .hero__cta{justify-content:flex-start}
+body[data-scheme="eastern"] .btn--primary{border-radius:2px;box-shadow:inset 0 0 0 1px var(--accent)}
+body[data-scheme="eastern"] .cards{gap:22px}
+body[data-scheme="eastern"] .card{border:1px solid var(--line);padding:30px 24px;box-shadow:inset 0 0 0 4px var(--surface),inset 0 0 0 5px var(--line-soft)}
+body[data-scheme="eastern"] .card:hover{box-shadow:inset 0 0 0 4px var(--surface),inset 0 0 0 5px var(--accent)}
+body[data-scheme="eastern"] .card::before{display:none}
+body[data-scheme="eastern"] .card__no{color:var(--accent)}
+body[data-scheme="eastern"] .card__title{letter-spacing:.04em}
+body[data-scheme="eastern"] .section__title{letter-spacing:.06em}
+body[data-scheme="eastern"] .section__kicker::before,body[data-scheme="eastern"] .section__kicker::after{content:"◇";margin:0 10px;color:var(--accent-2)}
+body[data-scheme="eastern"] .about__quote{font-weight:900;letter-spacing:.03em}
+body[data-scheme="eastern"] .about__quote em{color:var(--accent)}
+
+/* ---- ASSEMBLY: 海报拼贴、粗边框、彩色卡片、贴纸 ---- */
+body[data-scheme="assembly"] .hero{grid-template-columns:1.2fr .8fr}
+body[data-scheme="assembly"] .hero__year{font-weight:700;letter-spacing:-.05em}
+body[data-scheme="assembly"] .hero__title{font-weight:700;letter-spacing:-.025em}
+body[data-scheme="assembly"] .hero__theme{font-style:normal;font-weight:600;color:var(--ink);background:var(--accent);display:inline-block;padding:2px 12px;transform:rotate(-1deg);font-size:clamp(13px,1.6vw,19px)}
+body[data-scheme="assembly"] .hero__eyebrow{background:var(--ink);color:#fff;padding:6px 12px;border-radius:999px}
+body[data-scheme="assembly"] .hero__eyebrow::before{display:none}
+body[data-scheme="assembly"] .btn--primary{border-radius:999px;box-shadow:4px 4px 0 var(--ink);border:2px solid var(--ink)}
+body[data-scheme="assembly"] .btn--primary:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
+body[data-scheme="assembly"] .btn--ghost{border-radius:999px;border-width:2px;font-weight:700}
+body[data-scheme="assembly"] .card{border:2px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink)}
+body[data-scheme="assembly"] .card::before{display:none}
+body[data-scheme="assembly"] .card:nth-child(2){background:#FFF4DE}
+body[data-scheme="assembly"] .card:nth-child(3){background:#E6F6F3}
+body[data-scheme="assembly"] .card:hover{transform:translate(-3px,-6px) rotate(-1deg);box-shadow:8px 11px 0 var(--ink)}
+body[data-scheme="assembly"] .card__no{background:var(--ink);color:#fff;border-radius:999px;padding:4px 10px;align-self:flex-start;font-size:10px}
+body[data-scheme="assembly"] .card__go{border:2px solid var(--ink);border-radius:50%}
+body[data-scheme="assembly"] .section__kicker{background:var(--accent-2);color:#fff;padding:4px 10px;border-radius:999px;display:inline-block}
+body[data-scheme="assembly"] .about__quote{font-weight:700}
+body[data-scheme="assembly"] .about__quote em{color:var(--accent);background:#FFC947;padding:0 6px}
+
+/* ---- CLINICAL: 细线网格、方角、编号档案感 ---- */
+body[data-scheme="clinical"] .hero__lede{border-left:2px solid var(--line);padding-left:16px}
+body[data-scheme="clinical"] .card__no::before{content:"FIG. "}
+body[data-scheme="clinical"] .section__kicker::after{content:" — RESEARCH NOTES"}
+body[data-scheme="clinical"] .foot__big{font-family:var(--font-mono);font-weight:600}
+
+/* ============================================================
+   LANGUAGE TOGGLE
+   ============================================================ */
+body[data-lang="zh"] .lang-en{display:none!important}
+body[data-lang="en"] .lang-zh{display:none!important}
+body[data-lang="en"] .hero__title,body[data-lang="en"] .section__title{font-family:var(--font-display)}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media(max-width:960px){
+  .nav{display:none}
+  .hero{grid-template-columns:1fr;gap:34px}
+  .hero__art{width:min(100%,420px);margin:0 auto;overflow:hidden}
+  body[data-scheme="eastern"] .hero{grid-template-columns:1fr}
+  body[data-scheme="eastern"] .hero__art{order:-1}
+  .cards{grid-template-columns:1fr;gap:16px}
+  .card{min-height:auto}
+  .about{grid-template-columns:1fr}
+  body[data-scheme="eastern"] .page::before{display:none}
+}
+@media(max-width:560px){
+  .lab__top{flex-direction:column;align-items:flex-start;gap:4px}
+  .scheme-btn{min-width:calc(50% - 6px);flex:1 1 calc(50% - 6px)}
+  .page{padding-bottom:210px}
+  .hero__year{font-size:clamp(46px,14vw,72px)}
+  .masthead__meta{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body data-scheme="clinical" data-lang="zh">
+
+<main class="page">
+
+  <!-- MASTHEAD -->
+  <header class="masthead">
+    <div class="brand">
+      <div class="brand__mark">CUA</div>
+      <div class="brand__txt">
+        <strong><span class="lang-zh">中华医学会泌尿外科学分会</span><span class="lang-en">Chinese Urological Association</span></strong>
+        <span><span class="lang-zh">学术会议官方门户 · Academic Congress Portal</span><span class="lang-en">Official Academic Congress Portal</span></span>
+      </div>
+    </div>
+    <nav class="nav" aria-label="主导航">
+      <a href="#overview"><span class="lang-zh">大会概览</span><span class="lang-en">Overview</span></a>
+      <a href="#meetings"><span class="lang-zh">专题会议</span><span class="lang-en">Meetings</span></a>
+      <a href="#about"><span class="lang-zh">学术委员会</span><span class="lang-en">Committee</span></a>
+      <a href="#contact"><span class="lang-zh">参会注册</span><span class="lang-en">Register</span></a>
+    </nav>
+    <div class="masthead__meta"><span class="pulse"></span> CUA2026 · WUHAN</div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero" id="overview">
+    <div class="hero__copy">
+      <div class="hero__eyebrow"><span class="lang-zh">第三十三届泌尿外科学术会议</span><span class="lang-en">33rd Annual Meeting · CUA2026</span></div>
+      <div class="hero__year">CUA<span class="lang-zh">2026</span><span class="lang-en">2026</span></div>
+      <h1 class="hero__title"><span class="lang-zh">拥抱世界 "武" 动未来</span><span class="lang-en">Embrace the World,<br>Empower the Future</span></h1>
+      <p class="hero__theme"><span class="lang-zh">Embrace the World, Empower the Future</span><span class="lang-en">拥抱世界 "武" 动未来</span></p>
+      <p class="hero__lede"><span class="lang-zh">汇聚全国泌尿外科同道，搭建学术交流、经验分享与技术创新的平台。秉承学术独立与公正，营造求真务实、追求卓越的学术氛围。</span><span class="lang-en">Gathering urology professionals nationwide to advance academic exchange, shared experience and technical innovation — with independence, integrity and excellence.</span></p>
+      <div class="hero__cta">
+        <a class="btn btn--primary" href="https://cua26.tiemeeting.com/" target="_blank" rel="noopener"><span class="lang-zh">进入大会官网</span><span class="lang-en">Visit Congress Site</span><span class="btn__arrow">↗</span></a>
+        <a class="btn btn--ghost" href="#meetings"><span class="lang-zh">查看专题会议</span><span class="lang-en">Explore Meetings</span></a>
+      </div>
+    </div>
+
+    <div class="hero__art" aria-hidden="true">
+      <!-- CLINICAL -->
+      <div class="art art--clinical">
+        <div class="grid-bg"></div>
+        <div class="dossier">
+          <h4>Congress Dossier / 2026</h4>
+          <dl>
+            <div class="dossier__row"><dt>届次 Edition</dt><dd>第 33 届</dd></div>
+            <div class="dossier__row"><dt>日期 Dates</dt><dd>11.19 — 11.22</dd></div>
+            <div class="dossier__row"><dt>地点 Venue</dt><dd>湖北 · 武汉</dd></div>
+            <div class="dossier__row"><dt>主题 Theme</dt><dd>武动未来</dd></div>
+            <div class="dossier__row"><dt>主办 Host</dt><dd>CMA / CUA</dd></div>
+          </dl>
+        </div>
+      </div>
+      <!-- THEATRE -->
+      <div class="art art--theatre">
+        <div class="rings"><span class="ring"></span><span class="ring"></span><span class="ring"></span><span class="ring"></span><span class="core"></span></div>
+        <div class="scope"><svg viewBox="0 0 400 400" preserveAspectRatio="none"><path d="M0 200 H120 L136 200 L150 160 L168 250 L184 120 L200 280 L216 180 L232 210 L250 200 H400"/></svg></div>
+        <div class="tag">● REGISTRATION OPEN</div>
+      </div>
+      <!-- EASTERN -->
+      <div class="art art--eastern">
+        <div class="ink-circle"></div>
+        <div class="vert">泌尿外科 · 学术年会</div>
+        <div class="vert-sub">第叁拾叁届 · 湖北武汉</div>
+        <div class="eastern-seal"><span>CUA<br>2026</span></div>
+      </div>
+      <!-- ASSEMBLY -->
+      <div class="art art--assembly">
+        <div class="shape blob1"></div>
+        <div class="shape blob2"></div>
+        <div class="shape bar"></div>
+        <div class="shape dot"></div>
+        <div class="sticker">武汉 · 11.19—22</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MEETINGS -->
+  <section class="section" id="meetings">
+    <div class="section__head">
+      <div>
+        <div class="section__kicker"><span class="lang-zh">专题会议系列</span><span class="lang-en">Specialty Meetings</span></div>
+        <h2 class="section__title"><span class="lang-zh">四城联动，聚焦泌尿外科前沿</span><span class="lang-en">Four Cities, One Frontier</span></h2>
+      </div>
+      <p class="section__sub"><span class="lang-zh">尿控、肿瘤、结石——三大专题会议覆盖泌尿外科核心领域，全年持续推进学术交流。</span><span class="lang-en">Continence, oncology and stones — three specialty meetings spanning the core fields of urology.</span></p>
+    </div>
+    <div class="cards">
+      <a class="card" href="https://niaokong.tiemeeting.com" target="_blank" rel="noopener">
+        <span class="card__no">01 / CONTINENCE</span>
+        <h3 class="card__title"><span class="lang-zh">第24届泌尿外科尿控专题会议</span><span class="lang-en">24th Urinary Continence Meeting</span></h3>
+        <p class="card__en">Urinary Continence · Guangzhou</p>
+        <div class="card__foot">
+          <div class="card__meta"><span class="card__city"><span class="lang-zh">广州</span><span class="lang-en">Guangzhou</span></span><span class="card__date">2026.10.09 — 10.11</span></div>
+          <span class="card__go">↗</span>
+        </div>
+      </a>
+      <a class="card" href="https://zhongliu.tiemeeting.com" target="_blank" rel="noopener">
+        <span class="card__no">02 / ONCOLOGY</span>
+        <h3 class="card__title"><span class="lang-zh">第19次泌尿男生殖系肿瘤专题会议</span><span class="lang-en">19th Urologic Oncology Meeting</span></h3>
+        <p class="card__en">Urologic Oncology · Beijing</p>
+        <div class="card__foot">
+          <div class="card__meta"><span class="card__city"><span class="lang-zh">北京</span><span class="lang-en">Beijing</span></span><span class="card__date">2026.07.03 — 07.04</span></div>
+          <span class="card__go">↗</span>
+        </div>
+      </a>
+      <a class="card" href="https://jieshi.tiemeeting.com" target="_blank" rel="noopener">
+        <span class="card__no">03 / STONES</span>
+        <h3 class="card__title"><span class="lang-zh">第23届泌尿外科尿路结石专题会议</span><span class="lang-en">23rd Urinary Stone Meeting</span></h3>
+        <p class="card__en">Urinary Calculi · Zhengzhou</p>
+        <div class="card__foot">
+          <div class="card__meta"><span class="card__city"><span class="lang-zh">郑州</span><span class="lang-en">Zhengzhou</span></span><span class="card__date">2026.09.04 — 09.05</span></div>
+          <span class="card__go">↗</span>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="section" id="about">
+    <div class="about">
+      <div>
+        <div class="section__kicker"><span class="lang-zh">学会宗旨</span><span class="lang-en">Our Mission</span></div>
+        <p class="about__quote"><span class="lang-zh">"搭建泌尿外科领域<em>学术交流</em>、经验分享、医药技术进步与创新发展的平台。"</span><span class="lang-en">"A platform for <em>academic exchange</em>, shared experience and innovation in urological medicine."</span></p>
+        <p class="about__by">— 中华医学会泌尿外科学分会 / CUA</p>
+      </div>
+      <div class="hosts">
+        <div class="host"><span class="host__tag">HOST</span><span class="host__name"><span class="lang-zh">主办：中华医学会、中华医学会泌尿外科学分会</span><span class="lang-en">Hosted by CMA &amp; Chinese Urological Association</span></span></div>
+        <div class="host"><span class="host__tag">CO-HOST</span><span class="host__name"><span class="lang-zh">承办：湖北省医学会、湖北省医学会泌尿外科学分会</span><span class="lang-en">Co-hosted by Hubei Medical Association</span></span></div>
+        <div class="host"><span class="host__tag">VENUE</span><span class="host__name"><span class="lang-zh">湖北 · 武汉 | 2026年11月19–22日</span><span class="lang-en">Wuhan, Hubei | Nov 19–22, 2026</span></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="foot" id="contact">
+    <div class="foot__grid">
+      <div class="foot__big">CUA<span class="lang-zh">2026</span><span class="lang-en">2026</span></div>
+      <div class="foot__col">
+        <h5><span class="lang-zh">参会注册</span><span class="lang-en">Registration</span></h5>
+        <p><span class="lang-zh">邮箱：cuacma@163.com<br>电话：18610887968</span><span class="lang-en">Email: cuacma@163.com<br>Tel: +86 18610887968</span></p>
+      </div>
+      <div class="foot__col">
+        <h5><span class="lang-zh">官方渠道</span><span class="lang-en">Official</span></h5>
+        <p>www.cmacua.com<br>cua26.tiemeeting.com</p>
+      </div>
+    </div>
+    <div class="foot__bar">
+      <span>© 2026 CMA / CUA · <span class="lang-zh">交互风格实验室演示</span><span class="lang-en">Style Lab Demo</span></span>
+      <span>DESIGNED FOR CUA CONGRESS PORTAL</span>
+    </div>
+  </footer>
+</main>
+
+<!-- STYLE LAB SWITCHER -->
+<div class="lab" role="region" aria-label="设计风格切换器">
+  <div class="lab__top">
+    <span class="lab__title">Style Lab / 风格实验室</span>
+    <span class="lab__desc" id="labDesc">临床精密 — 医学期刊式的克制与精准，网格、细线与等宽数据构建可信的学术语境。</span>
+  </div>
+  <div class="lab__row" role="group" aria-label="选择设计风格">
+    <button class="scheme-btn" data-set="clinical" aria-pressed="true"><span class="scheme-btn__dot"></span><span class="scheme-btn__num">01</span><span class="scheme-btn__name">临床精密</span></button>
+    <button class="scheme-btn" data-set="theatre" aria-pressed="false"><span class="scheme-btn__dot"></span><span class="scheme-btn__num">02</span><span class="scheme-btn__name">手术剧场</span></button>
+    <button class="scheme-btn" data-set="eastern" aria-pressed="false"><span class="scheme-btn__dot"></span><span class="scheme-btn__num">03</span><span class="scheme-btn__name">东方学术</span></button>
+    <button class="scheme-btn" data-set="assembly" aria-pressed="false"><span class="scheme-btn__dot"></span><span class="scheme-btn__num">04</span><span class="scheme-btn__name">活力集会</span></button>
+  </div>
+  <div class="lab__foot">
+    <div class="lang-switch" role="group" aria-label="语言切换">
+      <button data-lang="zh" aria-pressed="true">中文</button>
+      <button data-lang="en" aria-pressed="false">EN</button>
+    </div>
+    <span class="lab__hint">点击上方按钮实时切换风格 · 同一内容，四种视觉语言</span>
+  </div>
+</div>
+
+<script>
+(function(){
+  var body=document.body;
+  var buttons=Array.prototype.slice.call(document.querySelectorAll('.scheme-btn'));
+  var desc=document.getElementById('labDesc');
+  var descriptions={
+    clinical:'临床精密 — 医学期刊式的克制与精准，网格、细线与等宽数据构建可信的学术语境。',
+    theatre:'手术剧场 — 无影灯下的聚光叙事，深色空间、发光描边与动态波形强化戏剧张力。',
+    eastern:'东方学术 — 宣纸朱印与竖排文字，中轴对称与留白呼应中华医学会的学术源流。',
+    assembly:'活力集会 — 海报式几何拼贴与撞色，粗边框和贴纸语言让学术盛会年轻而有号召力。'
+  };
+  function setScheme(name){
+    body.setAttribute('data-scheme',name);
+    buttons.forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-set')===name));});
+    if(desc){desc.textContent=descriptions[name]||'';}
+  }
+  buttons.forEach(function(b){b.addEventListener('click',function(){setScheme(b.getAttribute('data-set'));});});
+
+  var langs=Array.prototype.slice.call(document.querySelectorAll('.lang-switch button'));
+  function setLang(l){body.setAttribute('data-lang',l);langs.forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-lang')===l));});}
+  langs.forEach(function(b){b.addEventListener('click',function(){setLang(b.getAttribute('data-lang'));});});
+
+  document.addEventListener('keydown',function(e){
+    if(e.altKey&&/^[1-4]$/.test(e.key)){setScheme(['clinical','theatre','eastern','assembly'][Number(e.key)-1]);}
+  });
+
+  var sharedScheme=(location.hash||'').replace('#','');
+  if(['clinical','theatre','eastern','assembly'].indexOf(sharedScheme)!==-1){setScheme(sharedScheme);}
+  window.addEventListener('hashchange',function(){
+    var s=(location.hash||'').replace('#','');
+    if(['clinical','theatre','eastern','assembly'].indexOf(s)!==-1){setScheme(s);}
+  });
+})();
+</script>
+</body>
+</html>

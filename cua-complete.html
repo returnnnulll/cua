@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CUA 学术会议 · 完整交互原型</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700;900&family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   0. RESET & GLOBAL
+   ============================================================ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  min-height:100vh;background:var(--bg);color:var(--ink);
+  font-family:var(--font-body);font-size:16px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+  transition:background .45s ease,color .45s ease;
+}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
+img,svg{display:block;max-width:100%}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:2px}
+
+/* ============================================================
+   1. TOKENS — 首页四种风格
+   ============================================================ */
+body[data-scheme="clinical"]{
+  --bg:#F3F5F6;--surface:#FFF;--ink:#14232B;--ink-soft:#4B5F6A;
+  --accent:#0B6E8A;--accent-2:#B23C32;--line:#CBD6DB;--line-soft:#E2E8EB;
+  --radius:0px;--shadow:none;
+  --font-display:'DM Serif Display','Noto Serif SC',Georgia,serif;
+  --font-body:'Noto Sans SC',system-ui,sans-serif;--font-mono:'IBM Plex Mono',monospace;--pad:clamp(20px,5vw,72px);
+}
+body[data-scheme="theatre"]{
+  --bg:#070C11;--surface:#101A22;--ink:#E8F4F4;--ink-soft:#90A7AC;
+  --accent:#35E0C0;--accent-2:#FF6A55;--line:rgba(53,224,192,.22);--line-soft:rgba(255,255,255,.08);
+  --radius:2px;--shadow:0 0 40px rgba(53,224,192,.10);
+  --font-display:'Space Grotesk','Noto Sans SC','Arial Black',sans-serif;
+  --font-body:'Noto Sans SC',system-ui,sans-serif;--font-mono:'IBM Plex Mono',monospace;--pad:clamp(20px,6vw,88px);
+}
+body[data-scheme="eastern"]{
+  --bg:#F1EBDD;--surface:#F8F3E7;--ink:#2A241C;--ink-soft:#6C6152;
+  --accent:#A33129;--accent-2:#8A6E3C;--line:#CDBE9C;--line-soft:#DDD0B4;
+  --radius:0px;--shadow:none;
+  --font-display:'Noto Serif SC','Songti SC','STSong',serif;
+  --font-body:'Noto Serif SC','Songti SC',serif;--font-mono:'IBM Plex Mono',monospace;--pad:clamp(22px,6vw,80px);
+}
+body[data-scheme="assembly"]{
+  --bg:#F6F3ED;--surface:#FFF;--ink:#16213B;--ink-soft:#586077;
+  --accent:#FF5538;--accent-2:#2EC4B6;--line:#E4DED2;--line-soft:#EEE9DF;
+  --radius:16px;--shadow:0 8px 0 rgba(22,33,59,.06);
+  --font-display:'Space Grotesk','Noto Sans SC','Arial Black',sans-serif;
+  --font-body:'Noto Sans SC',system-ui,sans-serif;--font-mono:'IBM Plex Mono',monospace;--pad:clamp(20px,5vw,68px);
+}
+
+/* ============================================================
+   2. TOKENS — 子站独立风格（每个会议一种）
+   ============================================================ */
+/* CUA2026 主会议 — 庄重学术蓝金 */
+body[data-site="cua26"]{
+  --bg:#F5F7FA;--surface:#FFF;--ink:#101C33;--ink-soft:#5A6880;
+  --accent:#1B4F9C;--accent-2:#C8A45C;--line:#C9D6E8;--line-soft:#E4EAF3;
+  --radius:4px;--shadow:0 10px 30px rgba(16,28,51,.06);
+  --font-display:'Noto Serif SC','DM Serif Display',serif;
+  --font-body:'Noto Sans SC',system-ui,sans-serif;--font-mono:'IBM Plex Mono',monospace;--pad:clamp(20px,5vw,72px);
+}
+/* 尿控专题 — 柔和临床青 */
+body[data-site="niaokong"]{
+  --bg:#F2F8F7;--surface:#FFF;--ink:#123D3C;--ink-soft:#5C7E7C;
+  --accent:#1E8A82;--accent-2:#E09B5A;--line:#B8D8D4;--line-soft:#DCEDEA;
+  --radius:14px;--shadow:0 8px 24px rgba(30,138,130,.08);
+  --font-display:'Noto Sans SC','Space Grotesk',sans-serif;
+  --font-body:'Noto Sans SC',system-ui,sans-serif;--font-mono:'IBM Plex Mono',monospace;--pad:clamp(20px,5vw,68px);
+}
+/* 肿瘤专题 — 深紫红严谨 */
+body[data-site="zhongliu"]{
+  --bg:#F7F4F6;--surface:#FFF;--ink:#2A1830;--ink-soft:#73607A;
+  --accent:#8B2E5B;--accent-2:#C89B3C;--line:#D8C4D1;--line-soft:#EDE3EA;
+  --radius:2px;--shadow:0 6px 20px rgba(139,46,91,.07);
+  --font-display:'Noto Serif SC',Georgia,serif;
+  --font-body:'Noto Sans SC',system-ui,sans-serif;--font-mono:'IBM Plex Mono',monospace;--pad:clamp(20px,5vw,72px);
+}
+/* 结石专题 — 石墨青绿硬朗 */
+body[data-site="jieshi"]{
+  --bg:#F4F6F5;--surface:#FFF;--ink:#1B2B2A;--ink-soft:#5E7370;
+  --accent:#2C7A6B;--accent-2:#D98324;--line:#BFD4CF;--line-soft:#E1EBE8;
+  --radius:6px;--shadow:0 4px 18px rgba(44,122,107,.08);
+  --font-display:'Space Grotesk','Noto Sans SC',sans-serif;
+  --font-body:'Noto Sans SC',system-ui,sans-serif;--font-mono:'IBM Plex Mono',monospace;--pad:clamp(20px,5vw,72px);
+}
+
+/* ============================================================
+   3. VIEW ROUTING
+   ============================================================ */
+.view{display:none;animation:fadeUp .5s ease both}
+.view.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+.page{max-width:1440px;margin:0 auto;padding:0 var(--pad) 140px}
+
+/* ============================================================
+   4. HOME — masthead / hero / cards (四种风格共用结构)
+   ============================================================ */
+.masthead{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:26px 0;border-bottom:1px solid var(--line);position:relative}
+.brand{display:flex;align-items:center;gap:13px}
+.brand__mark{width:46px;height:46px;display:grid;place-items:center;font:700 15px var(--font-mono);letter-spacing:-.04em;border:1.5px solid var(--accent);color:var(--accent);transition:all .4s}
+.brand__txt strong{display:block;font:700 15px/1.25 var(--font-display)}
+.brand__txt span{display:block;font-size:10.5px;color:var(--ink-soft);letter-spacing:.08em;margin-top:3px}
+.nav{display:flex;align-items:center;gap:30px}
+.nav a{font-size:13px;font-weight:500;color:var(--ink-soft);position:relative;transition:color .2s}
+.nav a::after{content:"";position:absolute;left:0;bottom:-6px;width:0;height:1px;background:var(--accent);transition:width .25s}
+.nav a:hover{color:var(--accent)} .nav a:hover::after{width:100%}
+.masthead__meta{font:500 11px var(--font-mono);color:var(--ink-soft);display:flex;align-items:center;gap:8px}
+
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(24px,4vw,64px);align-items:center;padding:clamp(48px,8vw,104px) 0 clamp(44px,6vw,80px)}
+.hero__eyebrow{display:inline-flex;align-items:center;gap:10px;font:600 11px var(--font-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:22px}
+.hero__eyebrow::before{content:"";width:26px;height:1px;background:var(--accent)}
+.hero__year{font:400 clamp(52px,8vw,110px)/.92 var(--font-display);letter-spacing:-.03em;margin-bottom:6px}
+.hero__year em{font-style:italic;color:var(--accent)}
+.hero__title{font:700 clamp(30px,4.4vw,58px)/1.18 var(--font-display);margin-bottom:8px}
+.hero__theme{font:400 clamp(16px,2vw,21px)/1.4 var(--font-display);color:var(--accent);font-style:italic;margin-bottom:22px;max-width:100%;overflow-wrap:break-word}
+.hero__lede{font-size:14px;line-height:1.85;color:var(--ink-soft);max-width:46ch;margin-bottom:28px}
+.hero__cta{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:13px 22px;font-size:13px;font-weight:700;border-radius:var(--radius);transition:transform .2s,background .2s,color .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn--primary{background:var(--accent);color:#fff}
+.btn--ghost{border:1px solid var(--line);color:var(--ink)}
+.btn--ghost:hover{border-color:var(--accent);color:var(--accent)}
+.btn__arrow{font-size:16px;transition:transform .2s} .btn:hover .btn__arrow{transform:translate(2px,-2px)}
+
+.hero__art{position:relative;aspect-ratio:1/1;width:100%;display:grid;place-items:center}
+.art{width:100%;height:100%;display:none;position:relative}
+body[data-scheme="clinical"] .art--clinical,body[data-scheme="theatre"] .art--theatre,body[data-scheme="eastern"] .art--eastern,body[data-scheme="assembly"] .art--assembly{display:block}
+.grid-bg{position:absolute;inset:0;background-image:linear-gradient(var(--line-soft) 1px,transparent 1px),linear-gradient(90deg,var(--line-soft) 1px,transparent 1px);background-size:30px 30px;mask-image:radial-gradient(circle,#000 30%,transparent 72%)}
+.dossier{position:absolute;inset:8% 4%;background:var(--surface);border:1px solid var(--line);padding:26px 28px;display:flex;flex-direction:column;justify-content:center;box-shadow:8px 8px 0 var(--line-soft)}
+.dossier h4{font:600 10px var(--font-mono);letter-spacing:.16em;color:var(--accent);margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.dossier__row{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line-soft)}
+.dossier__row:last-child{border-bottom:none}
+.dossier__row dt{font:500 10px var(--font-mono);color:var(--ink-soft)}
+.dossier__row dd{font:600 12.5px var(--font-mono);text-align:right}
+.rings{position:absolute;inset:0;display:grid;place-items:center}
+.ring{position:absolute;border:1px solid var(--line);border-radius:50%;animation:breathe 5s ease-in-out infinite}
+.ring:nth-child(1){width:42%;height:42%}.ring:nth-child(2){width:64%;height:64%;animation-delay:.5s}.ring:nth-child(3){width:86%;height:86%;animation-delay:1s}.ring:nth-child(4){width:100%;height:100%;animation-delay:1.5s}
+@keyframes breathe{0%,100%{transform:scale(1);opacity:.35}50%{transform:scale(1.05);opacity:.9}}
+.core{position:absolute;left:50%;top:50%;width:33%;height:33%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 35% 35%,var(--accent),transparent 70%);filter:blur(2px);animation:corepulse 4s infinite}
+@keyframes corepulse{0%,100%{opacity:.45}50%{opacity:1}}
+.scope{position:absolute;inset:0;display:grid;place-items:center}.scope svg{width:100%;height:100%}
+.scope path{fill:none;stroke:var(--accent);stroke-width:1.5;opacity:.75;stroke-dasharray:600;stroke-dashoffset:600;animation:trace 4s linear infinite}
+@keyframes trace{to{stroke-dashoffset:-600}}
+.tag{position:absolute;bottom:6%;left:50%;transform:translateX(-50%);font:600 10px var(--font-mono);letter-spacing:.2em;color:var(--accent);white-space:nowrap}
+.ink-circle{position:absolute;inset:12%;border-radius:50%;background:radial-gradient(circle at 38% 36%,rgba(163,49,41,.12),rgba(163,49,41,.02) 60%,transparent 70%);border:1px solid var(--line-soft)}
+.vert{position:absolute;top:8%;right:14%;writing-mode:vertical-rl;font:600 15px var(--font-display);letter-spacing:.34em;height:76%}
+.vert-sub{position:absolute;top:14%;left:14%;writing-mode:vertical-rl;font:500 10px var(--font-mono);letter-spacing:.3em;color:var(--ink-soft);height:60%}
+.eastern-seal{position:absolute;right:9%;bottom:9%;width:74px;height:74px;background:var(--accent);color:var(--surface);display:grid;place-items:center;text-align:center;font:700 17px/1.15 var(--font-display);transform:rotate(-6deg);box-shadow:inset 0 0 0 3px var(--accent),inset 0 0 0 4px rgba(248,243,231,.55)}
+.eastern-seal span{writing-mode:vertical-rl}
+.shape{position:absolute;transition:transform .3s}
+.blob1{width:56%;height:56%;left:0;top:0;background:var(--accent);border-radius:50% 50% 50% 8%}
+.blob2{width:52%;height:52%;right:0;bottom:0;background:var(--accent-2);border-radius:50%}
+.bar{width:78%;height:14%;left:11%;top:43%;background:var(--ink);transform:rotate(-7deg)}
+.dot{width:16%;height:16%;right:8%;top:8%;background:#FFC947;border-radius:50%;border:3px solid var(--ink)}
+.sticker{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(4deg);background:#fff;border:3px solid var(--ink);border-radius:999px;padding:10px 20px;font:700 13px var(--font-display);white-space:nowrap;box-shadow:5px 5px 0 var(--ink)}
+
+.section{padding:clamp(52px,7vw,92px) 0;border-top:1px solid var(--line)}
+.section__head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:44px;flex-wrap:wrap}
+.section__kicker{font:600 11px var(--font-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
+.section__title{font:700 clamp(26px,3.4vw,42px)/1.12 var(--font-display)}
+.section__sub{font-size:13px;color:var(--ink-soft);max-width:38ch}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,2.2vw,28px)}
+.card{position:relative;display:flex;flex-direction:column;min-height:280px;padding:26px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);transition:transform .3s,box-shadow .3s,border-color .3s;overflow:hidden;cursor:pointer}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--accent);transform:scaleY(0);transform-origin:top;transition:transform .3s}
+.card:hover{transform:translateY(-6px);border-color:var(--accent)} .card:hover::before{transform:scaleY(1)}
+.card__no{font:600 11px var(--font-mono);letter-spacing:.1em;color:var(--accent);margin-bottom:auto}
+.card__title{font:700 20px/1.35 var(--font-display);margin:16px 0 8px}
+.card__en{font:400 11px var(--font-mono);color:var(--ink-soft);margin-bottom:22px}
+.card__foot{display:flex;justify-content:space-between;align-items:center;gap:14px;padding-top:16px;border-top:1px solid var(--line-soft)}
+.card__meta{display:flex;flex-direction:column;gap:4px}
+.card__city{font-size:14px;font-weight:700}.card__date{font:500 10.5px var(--font-mono);color:var(--ink-soft)}
+.card__go{width:36px;height:36px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;font-size:15px;transition:all .2s}
+.card:hover .card__go{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* --- 原图：首页主视觉 banner + 会议导航图 --- */
+.portal-banner{position:relative;width:100%;margin:0 0 clamp(28px,4vw,48px);border:1px solid var(--line);background:var(--surface);overflow:hidden;cursor:pointer}
+.portal-banner img{width:100%;height:auto;display:block;transition:transform .6s ease,filter .4s}
+.portal-banner:hover img{transform:scale(1.015)}
+.portal-banner__cap{position:absolute;left:0;right:0;bottom:0;padding:10px 16px;background:linear-gradient(transparent,rgba(4,18,40,.82));color:#fff;font:500 11px var(--font-mono);letter-spacing:.08em;display:flex;justify-content:space-between;gap:12px;opacity:0;transition:opacity .3s}
+.portal-banner:hover .portal-banner__cap{opacity:1}
+.portal-banner__hot{position:absolute;display:block;cursor:pointer;border:2px solid transparent;transition:border-color .25s,background .25s;border-radius:8px}
+.portal-banner__hot:hover{border-color:rgba(255,255,255,.9);background:rgba(255,255,255,.08)}
+
+/* 会议导航图（卡片顶部图片） */
+.card__img{position:relative;width:calc(100% + 52px);height:140px;margin:-26px -26px 20px;overflow:hidden;background:var(--line-soft);flex:0 0 auto}
+.card__img img{width:100%;height:100%;object-fit:cover;object-position:center;display:block;transition:transform .5s ease,filter .4s}
+.card:hover .card__img img{transform:scale(1.06)}
+.card__img::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,rgba(0,0,0,.18));pointer-events:none}
+
+/* --- 原图：子站 banner --- */
+.subhero__img{position:absolute!important;inset:0;width:100%;height:100%;object-fit:cover;object-position:center right;opacity:.12;pointer-events:none;z-index:0!important;transition:opacity .4s}
+.subhero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--bg) 12%,color-mix(in srgb,var(--bg) 82%,transparent) 60%,transparent 100%);pointer-events:none;z-index:0}
+.subhero > *{position:relative;z-index:1}
+.subhero h1,.subhero__en,.subhero__meta{text-shadow:0 1px 12px color-mix(in srgb,var(--bg) 85%,transparent)}
+.site-banner{width:100%;margin-bottom:clamp(28px,4vw,44px);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+.site-banner img{width:100%;height:auto;display:block;max-height:340px;object-fit:cover;object-position:center}
+.page-hero-img{width:100%;max-height:260px;object-fit:cover;object-position:center;border:1px solid var(--line);border-radius:var(--radius);margin-bottom:30px;display:block}
+
+/* 各风格下的图片处理 — 仅首页 */
+body[data-site="home"][data-scheme="clinical"] .portal-banner{border-width:1px;box-shadow:7px 7px 0 var(--line-soft)}
+body[data-site="home"][data-scheme="clinical"] .card__img img{filter:saturate(.72) contrast(1.05)}
+body[data-site="home"][data-scheme="theatre"] .portal-banner{border-color:var(--line);box-shadow:0 0 30px rgba(53,224,192,.14)}
+body[data-site="home"][data-scheme="theatre"] .portal-banner img{filter:saturate(.85) brightness(.82) contrast(1.1)}
+body[data-site="home"][data-scheme="theatre"] .card__img img{filter:saturate(.7) brightness(.75) contrast(1.15)}
+body[data-site="home"][data-scheme="eastern"] .portal-banner{box-shadow:inset 0 0 0 4px var(--surface),inset 0 0 0 5px var(--line)}
+body[data-site="home"][data-scheme="eastern"] .card__img img{filter:sepia(.18) saturate(.85)}
+body[data-site="home"][data-scheme="assembly"] .portal-banner{border:3px solid var(--ink);border-radius:18px;box-shadow:7px 7px 0 var(--ink)}
+body[data-site="home"][data-scheme="assembly"] .card__img{height:150px}
+body[data-site="home"][data-scheme="assembly"] .card__img img{filter:saturate(1.15) contrast(1.04)}
+
+.about{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,5vw,80px);align-items:center}
+.about__quote{font:400 clamp(24px,3.2vw,40px)/1.34 var(--font-display)}.about__quote em{font-style:italic;color:var(--accent)}
+.about__by{font:500 11px var(--font-mono);color:var(--ink-soft);margin-top:20px}
+.hosts{display:grid}.host{display:flex;align-items:baseline;gap:16px;padding:15px 0;border-bottom:1px solid var(--line-soft)}.host:last-child{border-bottom:none}
+.host__tag{font:600 10px var(--font-mono);letter-spacing:.1em;color:var(--accent);min-width:56px}.host__name{font-size:14px;font-weight:600}
+.foot{padding-top:clamp(40px,5vw,64px);border-top:1px solid var(--line);margin-top:clamp(48px,7vw,88px)}
+.foot__grid{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
+.foot__big{font:700 clamp(28px,5vw,60px)/1 var(--font-display);letter-spacing:-.03em}
+.foot__col h5{font:600 10px var(--font-mono);letter-spacing:.14em;color:var(--accent);margin-bottom:12px}.foot__col p{font-size:12.5px;line-height:1.9;color:var(--ink-soft)}
+.foot__bar{margin-top:36px;padding-top:18px;border-top:1px solid var(--line-soft);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font:400 10px var(--font-mono);color:var(--ink-soft)}
+
+/* HOME scheme structural tweaks — 仅作用于首页，避免污染子站 */
+body[data-site="home"][data-scheme="theatre"]{background-image:radial-gradient(ellipse 70% 50% at 50% -10%,rgba(53,224,192,.13),transparent 60%)}
+body[data-site="home"][data-scheme="theatre"] .hero__year{color:var(--accent);text-shadow:0 0 28px rgba(53,224,192,.3)}
+body[data-site="home"][data-scheme="theatre"] .hero__title{text-transform:uppercase}
+body[data-site="home"][data-scheme="theatre"] .card{background:linear-gradient(160deg,rgba(53,224,192,.05),transparent 60%),var(--surface)}
+body[data-site="home"][data-scheme="eastern"] .masthead{flex-direction:column;text-align:center}
+body[data-site="home"][data-scheme="eastern"] .brand__mark{border-radius:50%;background:var(--accent);color:var(--surface)}
+body[data-site="home"][data-scheme="eastern"] .hero__title{font-weight:900;letter-spacing:.04em;font-size:clamp(27px,3.6vw,48px)}
+body[data-site="home"][data-scheme="eastern"] .section__kicker::before,body[data-site="home"][data-scheme="eastern"] .section__kicker::after{content:"◇";margin:0 10px;color:var(--accent-2)}
+body[data-site="home"][data-scheme="eastern"] .card{box-shadow:inset 0 0 0 4px var(--surface),inset 0 0 0 5px var(--line-soft)}
+body[data-site="home"][data-scheme="eastern"] .card:hover{box-shadow:inset 0 0 0 4px var(--surface),inset 0 0 0 5px var(--accent)}
+body[data-site="home"][data-scheme="assembly"] .hero__theme{font-style:normal;font-weight:600;color:var(--ink);background:var(--accent);display:inline-block;padding:2px 12px;transform:rotate(-1deg);font-size:clamp(13px,1.6vw,19px)}
+body[data-site="home"][data-scheme="assembly"] .hero__eyebrow{background:var(--ink);color:#fff;padding:6px 12px;border-radius:999px}
+body[data-site="home"][data-scheme="assembly"] .btn--primary{border-radius:999px;box-shadow:4px 4px 0 var(--ink);border:2px solid var(--ink)}
+body[data-site="home"][data-scheme="assembly"] .card{border:2px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink)}
+body[data-site="home"][data-scheme="assembly"] .card:nth-child(2){background:#FFF4DE}body[data-site="home"][data-scheme="assembly"] .card:nth-child(3){background:#E6F6F3}
+body[data-site="home"][data-scheme="assembly"] .card:hover{transform:translate(-3px,-6px) rotate(-1deg);box-shadow:8px 11px 0 var(--ink)}
+body[data-site="home"][data-scheme="clinical"] .hero__lede{border-left:2px solid var(--line);padding-left:16px}
+body[data-site="home"][data-scheme="clinical"] .card__no::before{content:"FIG. "}
+
+/* ============================================================
+   5. SUB-SITE COMMON CHROME
+   ============================================================ */
+.subnav{display:sticky;position:sticky;top:0;z-index:100;background:color-mix(in srgb,var(--surface) 94%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.subnav__inner{max-width:1440px;margin:0 auto;padding:0 var(--pad);display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:66px}
+.subnav__brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:15px}
+.subnav__brand .mini-mark{width:34px;height:34px;display:grid;place-items:center;background:var(--accent);color:#fff;font:700 11px var(--font-mono);border-radius:var(--radius)}
+.subnav__links{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.subnav__links a{font-size:12.5px;font-weight:600;color:var(--ink-soft);padding:6px 0;border-bottom:2px solid transparent;transition:all .2s}
+.subnav__links a:hover,.subnav__links a.active{color:var(--accent);border-bottom-color:var(--accent)}
+.subnav__back{font:600 11px var(--font-mono);color:var(--accent);display:flex;align-items:center;gap:6px;white-space:nowrap}
+
+.subhero{padding:clamp(40px,6vw,76px) 0 clamp(32px,5vw,56px);border-bottom:1px solid var(--line);position:relative;overflow:hidden}
+.subhero::before{content:attr(data-big);position:absolute;right:-2%;top:-20%;font:900 clamp(120px,20vw,300px)/1 var(--font-display);color:var(--accent);opacity:.045;white-space:nowrap;pointer-events:none}
+.subhero__crumb{font:500 10px var(--font-mono);color:var(--ink-soft);letter-spacing:.08em;margin-bottom:18px}
+.subhero__crumb a{color:var(--accent)}
+.subhero__tag{display:inline-block;font:600 10px var(--font-mono);letter-spacing:.14em;color:var(--accent);border:1px solid var(--accent);padding:5px 11px;border-radius:999px;margin-bottom:18px}
+.subhero h1{font:700 clamp(30px,4.5vw,56px)/1.15 var(--font-display);max-width:18ch;position:relative}
+.subhero__en{font:400 clamp(14px,1.8vw,19px) var(--font-display);color:var(--ink-soft);font-style:italic;margin-top:10px}
+.subhero__meta{display:flex;gap:26px;flex-wrap:wrap;margin-top:26px}
+.subhero__meta div{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
+.subhero__meta .ic{width:30px;height:30px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;color:var(--accent);font-size:13px}
+
+.prose{max-width:820px}
+.prose h2{font:700 clamp(20px,2.6vw,28px)/1.3 var(--font-display);margin:38px 0 14px;padding-left:14px;border-left:4px solid var(--accent)}
+.prose h3{font:700 17px var(--font-display);margin:26px 0 10px}
+.prose p{font-size:14px;line-height:2;color:var(--ink-soft);margin-bottom:14px}
+.prose ul{margin:0 0 18px 20px}.prose li{font-size:14px;line-height:1.95;color:var(--ink-soft);margin-bottom:6px}
+.prose strong{color:var(--ink)}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,2.5vw,32px)}
+.info-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
+.info-card h3{font:700 15px var(--font-display);margin-bottom:14px;color:var(--accent);display:flex;align-items:center;gap:9px}
+.info-card h3 .num{font:600 10px var(--font-mono);background:var(--accent);color:#fff;padding:3px 7px;border-radius:4px}
+.info-card p,.info-card li{font-size:13px;line-height:1.85;color:var(--ink-soft)}
+.info-card ul{margin-left:18px}
+
+.fee-row{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:16px 20px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:10px}
+.fee-row .role{font-size:14px;font-weight:700}.fee-row .price{font:700 18px var(--font-mono);color:var(--accent)}
+.fee-row small{display:block;font-size:11px;color:var(--ink-soft);font-weight:400;margin-top:2px}
+
+.stat-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin:8px 0 40px}
+.stat-strip div{background:var(--surface);padding:22px 18px;text-align:center}
+.stat-strip b{display:block;font:700 clamp(24px,3vw,36px)/1 var(--font-display);color:var(--accent)}
+.stat-strip span{display:block;font:500 11px var(--font-mono);color:var(--ink-soft);margin-top:8px}
+
+.tag-list{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0 24px}
+.tag-list span{font:600 11px var(--font-mono);padding:6px 12px;background:var(--surface);border:1px solid var(--line);border-radius:999px;color:var(--ink-soft)}
+
+.person-row{display:flex;align-items:center;gap:18px;padding:16px 0;border-bottom:1px solid var(--line-soft)}
+.person-row:last-child{border-bottom:none}
+.person-row .avatar{width:44px;height:44px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font:700 14px var(--font-display);flex:0 0 auto}
+.person-row .who strong{display:block;font-size:14px}.person-row .who span{font-size:11px;color:var(--ink-soft)}
+.person-row .contact{margin-left:auto;font:500 11px var(--font-mono);color:var(--accent)}
+
+/* agenda */
+.agenda-tabs,.day-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.agenda-tabs button,.day-tabs button{padding:9px 16px;font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);color:var(--ink-soft);transition:all .2s}
+.agenda-tabs button.active,.day-tabs button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.agenda-item{display:grid;grid-template-columns:120px 1fr auto;gap:20px;padding:18px 0;border-bottom:1px solid var(--line-soft);align-items:center}
+.agenda-item .time{font:600 13px var(--font-mono);color:var(--accent)}
+.agenda-item .what strong{display:block;font-size:14px}.agenda-item .what span{font-size:11.5px;color:var(--ink-soft)}
+.agenda-item .room{font:500 11px var(--font-mono);color:var(--ink-soft);border:1px solid var(--line);padding:5px 10px;border-radius:999px}
+
+/* notice list */
+.notice{display:flex;gap:18px;align-items:center;padding:18px 0;border-bottom:1px solid var(--line-soft);cursor:pointer}
+.notice:last-child{border-bottom:none}
+.notice .idx{font:700 13px var(--font-mono);color:var(--accent)}
+.notice .t{flex:1;font-size:14px;font-weight:600}
+.notice .d{font:500 11px var(--font-mono);color:var(--ink-soft)}
+.notice .go{color:var(--accent)}
+
+/* countdown badge */
+.countdown{display:inline-flex;align-items:center;gap:12px;background:var(--accent);color:#fff;padding:12px 20px;border-radius:var(--radius);font-size:13px;font-weight:700}
+.countdown b{font:700 22px var(--font-mono)}
+
+/* site-specific structural twists */
+body[data-site="cua26"] .subhero{background:linear-gradient(120deg,rgba(27,79,156,.07),transparent 60%)}
+body[data-site="cua26"] .subnav__brand .mini-mark{border-radius:50%}
+body[data-site="niaokong"] .info-card{border-radius:14px}
+body[data-site="niaokong"] .subnav__brand .mini-mark{border-radius:10px}
+body[data-site="zhongliu"] .subhero h1{font-family:'Noto Serif SC',serif;letter-spacing:.03em}
+body[data-site="zhongliu"] .stat-strip b{font-family:'Noto Serif SC',serif}
+body[data-site="jieshi"] .subhero::before{font-family:'Space Grotesk',sans-serif}
+body[data-site="jieshi"] .fee-row{border-left:4px solid var(--accent)}
+
+/* ============================================================
+   6. GLOBAL LAB BAR
+   ============================================================ */
+.lab{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:1000;width:min(94vw,860px);background:rgba(16,22,28,.95);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.14);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.35);padding:9px 10px;color:#E9EFF1}
+.lab__top{display:flex;align-items:center;gap:10px;padding:2px 6px 8px}
+.lab__title{font:600 11px var(--font-mono);letter-spacing:.1em;color:#8FB7C4;white-space:nowrap}
+.lab__home{font:600 11px var(--font-mono);color:#fff;background:rgba(255,255,255,.13);padding:5px 11px;border-radius:7px;white-space:nowrap}
+.lab__home:hover{background:rgba(255,255,255,.23)}
+.lab__crumb{font-size:11px;color:#A9B7BC;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.lab__row{display:flex;gap:6px;flex-wrap:wrap}
+.scheme-btn{flex:1 1 0;min-width:110px;display:flex;align-items:center;gap:7px;padding:8px 11px;border-radius:9px;background:rgba(255,255,255,.05);border:1px solid transparent;transition:all .2s;text-align:left}
+.scheme-btn:hover{background:rgba(255,255,255,.11);transform:translateY(-1px)}
+.scheme-btn[aria-pressed="true"]{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.32)}
+.scheme-btn__dot{width:10px;height:10px;border-radius:50%;flex:0 0 auto}
+.scheme-btn__num{font:600 10px var(--font-mono);color:#7E949C}
+.scheme-btn__name{font-size:12px;font-weight:700;white-space:nowrap}
+.scheme-btn[data-set="clinical"] .scheme-btn__dot{background:#0B6E8A}.scheme-btn[data-set="theatre"] .scheme-btn__dot{background:#35E0C0}.scheme-btn[data-set="eastern"] .scheme-btn__dot{background:#A33129}.scheme-btn[data-set="assembly"] .scheme-btn__dot{background:#FF5538}
+
+/* ============================================================
+   7. RESPONSIVE
+   ============================================================ */
+@media(max-width:960px){
+  .nav,.subnav__links{display:none}
+  .hero{grid-template-columns:1fr;gap:34px}.hero__art{width:min(100%,420px);margin:0 auto;overflow:hidden}
+  body[data-scheme="eastern"] .hero{grid-template-columns:1fr}body[data-scheme="eastern"] .hero__art{order:-1}
+  .cards,.grid2{grid-template-columns:1fr}.about{grid-template-columns:1fr}
+  .stat-strip{grid-template-columns:repeat(2,1fr)}
+  .agenda-item{grid-template-columns:88px 1fr;gap:10px}.agenda-item .room{grid-column:2}
+}
+@media(max-width:560px){
+  .lab__top{flex-wrap:wrap}.scheme-btn{min-width:calc(50% - 6px);flex:1 1 calc(50% - 6px)}
+  .page{padding-bottom:190px}.hero__year{font-size:clamp(46px,14vw,72px)}
+  .subhero__meta{gap:14px}
+  .fee-row{flex-wrap:wrap;align-items:flex-start;gap:6px;padding:14px 16px}
+  .fee-row .role{flex:1 1 100%;min-width:0}
+  .fee-row .price{flex-shrink:0;white-space:nowrap;font-size:17px}
+  .agenda-item{grid-template-columns:1fr}
+  .person-row{flex-wrap:wrap}.person-row .contact{margin-left:0;width:100%}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body data-scheme="clinical" data-site="home" data-page="home">
+
+<!-- ================= HOME VIEW ================= -->
+<div class="view active" id="view-home">
+<main class="page">
+  <header class="masthead">
+    <div class="brand">
+      <div class="brand__mark">CUA</div>
+      <div class="brand__txt"><strong>中华医学会泌尿外科学分会</strong><span>学术会议官方门户 · Academic Congress Portal</span></div>
+    </div>
+    <nav class="nav"><a href="#" data-go="home">大会概览</a><a href="#sec-meetings">专题会议</a><a href="#sec-about">学术委员会</a><a href="#" data-go="cua26:reg">参会注册</a></nav>
+    <div class="masthead__meta"><span style="width:7px;height:7px;border-radius:50%;background:var(--accent);display:inline-block"></span> CUA2026 · WUHAN</div>
+  </header>
+
+  <!-- 原站主视觉图片导航：点击"简体中文/English"热区进入对应会议站 -->
+  <div class="portal-banner" data-go="cua26" role="link" tabindex="0" aria-label="CUA2026 大会主视觉，点击进入大会官网">
+    <img src="assets/portal-banner.jpg" alt="CUA2026 第三十三届泌尿外科学术会议主视觉，拥抱世界武动未来，湖北武汉 2026年11月19-22日">
+    <span class="portal-banner__hot" style="left:30.5%;top:57%;width:16.5%;height:14.5%" data-hot="cn" title="简体中文"></span>
+    <span class="portal-banner__hot" style="left:49%;top:57%;width:16.5%;height:14.5%" data-hot="en" title="English"></span>
+    <div class="portal-banner__cap"><span>原站主视觉导航图 · 点击简体中文 / English 热区进入大会</span><span>CUA2026 · WUHAN</span></div>
+  </div>
+
+  <section class="hero" id="overview">
+    <div class="hero__copy">
+      <div class="hero__eyebrow">第三十三届泌尿外科学术会议</div>
+      <div class="hero__year">CUA2026</div>
+      <h1 class="hero__title">拥抱世界 "武" 动未来</h1>
+      <p class="hero__theme">Embrace the World, Empower the Future</p>
+      <p class="hero__lede">汇聚全国泌尿外科同道，搭建学术交流、经验分享与技术创新的平台。秉承学术独立与公正，营造求真务实、追求卓越的学术氛围。</p>
+      <div class="hero__cta">
+        <a class="btn btn--primary" href="#" data-go="cua26" >进入大会官网 <span class="btn__arrow">↗</span></a>
+        <a class="btn btn--ghost" href="#sec-meetings">查看专题会议</a>
+      </div>
+    </div>
+    <div class="hero__art" aria-hidden="true">
+      <div class="art art--clinical"><div class="grid-bg"></div><div class="dossier"><h4>Congress Dossier / 2026</h4><dl>
+        <div class="dossier__row"><dt>届次 Edition</dt><dd>第 33 届</dd></div><div class="dossier__row"><dt>日期 Dates</dt><dd>11.19 — 11.22</dd></div>
+        <div class="dossier__row"><dt>地点 Venue</dt><dd>湖北 · 武汉</dd></div><div class="dossier__row"><dt>主题 Theme</dt><dd>武动未来</dd></div>
+        <div class="dossier__row"><dt>主办 Host</dt><dd>CMA / CUA</dd></div></dl></div></div>
+      <div class="art art--theatre"><div class="rings"><span class="ring"></span><span class="ring"></span><span class="ring"></span><span class="ring"></span><span class="core"></span></div><div class="scope"><svg viewBox="0 0 400 400" preserveAspectRatio="none"><path d="M0 200 H120 L136 200 L150 160 L168 250 L184 120 L200 280 L216 180 L232 210 L250 200 H400"/></svg></div><div class="tag">● REGISTRATION OPEN</div></div>
+      <div class="art art--eastern"><div class="ink-circle"></div><div class="vert">泌尿外科 · 学术年会</div><div class="vert-sub">第叁拾叁届 · 湖北武汉</div><div class="eastern-seal"><span>CUA<br>2026</span></div></div>
+      <div class="art art--assembly"><div class="shape blob1"></div><div class="shape blob2"></div><div class="shape bar"></div><div class="shape dot"></div><div class="sticker">武汉 · 11.19—22</div></div>
+    </div>
+  </section>
+
+  <section class="section" id="sec-meetings">
+    <div class="section__head"><div><div class="section__kicker">专题会议系列</div><h2 class="section__title">四城联动，聚焦泌尿外科前沿</h2></div>
+      <p class="section__sub">主会议与三大专题会议覆盖泌尿外科核心领域，全年持续推进学术交流。点击下方卡片进入各会议官网。</p></div>
+    <div class="cards">
+      <div class="card" data-go="cua26"><div class="card__img"><img src="assets/portal-cua2026.jpg" alt="CUA2026 第三十三届泌尿外科学术会议主视觉"></div><span class="card__no">00 / ANNUAL</span><h3 class="card__title">第三十三届泌尿外科学术会议</h3><p class="card__en">33rd Annual Meeting · CUA2026</p><div class="card__foot"><div class="card__meta"><span class="card__city">武汉</span><span class="card__date">2026.11.19 — 11.22</span></div><span class="card__go">↗</span></div></div>
+      <div class="card" data-go="niaokong"><div class="card__img"><img src="assets/portal-niaokong.jpg" alt="CUA第24届泌尿外科尿控专题会议主视觉"></div><span class="card__no">01 / CONTINENCE</span><h3 class="card__title">第24届泌尿外科尿控专题会议</h3><p class="card__en">Urinary Continence · Guangzhou</p><div class="card__foot"><div class="card__meta"><span class="card__city">广州</span><span class="card__date">2026.10.09 — 10.11</span></div><span class="card__go">↗</span></div></div>
+      <div class="card" data-go="zhongliu"><div class="card__img"><img src="assets/portal-zhongliu.jpg" alt="CUA第19次泌尿男生殖系肿瘤专题会议主视觉"></div><span class="card__no">02 / ONCOLOGY</span><h3 class="card__title">第19次泌尿男生殖系肿瘤专题会议</h3><p class="card__en">Urologic Oncology · Beijing</p><div class="card__foot"><div class="card__meta"><span class="card__city">北京</span><span class="card__date">2026.07.03 — 07.04</span></div><span class="card__go">↗</span></div></div>
+      <div class="card" data-go="jieshi"><div class="card__img"><img src="assets/portal-jieshi.jpg" alt="中华医学会第23届泌尿外科尿路结石专题会议主视觉"></div><span class="card__no">03 / STONES</span><h3 class="card__title">第23届泌尿外科尿路结石专题会议</h3><p class="card__en">Urinary Calculi · Zhengzhou</p><div class="card__foot"><div class="card__meta"><span class="card__city">郑州</span><span class="card__date">2026.09.04 — 09.05</span></div><span class="card__go">↗</span></div></div>
+    </div>
+  </section>
+
+  <section class="section" id="sec-about"><div class="about">
+    <div><div class="section__kicker">学会宗旨</div><p class="about__quote">"搭建泌尿外科领域<em>学术交流</em>、经验分享、医药技术进步与创新发展的平台。"</p><p class="about__by">— 中华医学会泌尿外科学分会 / CUA</p></div>
+    <div class="hosts"><div class="host"><span class="host__tag">HOST</span><span class="host__name">主办：中华医学会、中华医学会泌尿外科学分会</span></div><div class="host"><span class="host__tag">CO-HOST</span><span class="host__name">承办：湖北省医学会、湖北省医学会泌尿外科学分会</span></div><div class="host"><span class="host__tag">VENUE</span><span class="host__name">湖北 · 武汉 | 2026年11月19–22日</span></div></div>
+  </div></section>
+
+  <footer class="foot"><div class="foot__grid"><div class="foot__big">CUA2026</div>
+    <div class="foot__col"><h5>参会注册</h5><p>邮箱：cuacma@163.com<br>电话：18610887968</p></div>
+    <div class="foot__col"><h5>官方渠道</h5><p>www.cmacua.com<br>cua26.tiemeeting.com</p></div></div>
+    <div class="foot__bar"><span>© 2026 CMA / CUA · 交互风格实验室演示</span><span>DESIGNED FOR CUA CONGRESS PORTAL</span></div></footer>
+</main>
+</div>
+
+<!-- ================= DYNAMIC SUB-SITE VIEW ================= -->
+<div class="view" id="view-site"><div id="siteContent"></div></div>
+
+<!-- ================= GLOBAL LAB ================= -->
+<div class="lab" role="region" aria-label="导航与风格切换器">
+  <div class="lab__top">
+    <button class="lab__home" id="toHome">⌂ 返回首页</button>
+    <span class="lab__title">STYLE LAB</span>
+    <span class="lab__crumb" id="labCrumb">首页 · 四种设计风格，点击会议卡片进入各会议官网</span>
+  </div>
+  <div class="lab__row" role="group" aria-label="首页风格切换">
+    <button class="scheme-btn" data-set="clinical" aria-pressed="true"><span class="scheme-btn__dot"></span><span class="scheme-btn__num">01</span><span class="scheme-btn__name">临床精密</span></button>
+    <button class="scheme-btn" data-set="theatre" aria-pressed="false"><span class="scheme-btn__dot"></span><span class="scheme-btn__num">02</span><span class="scheme-btn__name">手术剧场</span></button>
+    <button class="scheme-btn" data-set="eastern" aria-pressed="false"><span class="scheme-btn__dot"></span><span class="scheme-btn__num">03</span><span class="scheme-btn__name">东方学术</span></button>
+    <button class="scheme-btn" data-set="assembly" aria-pressed="false"><span class="scheme-btn__dot"></span><span class="scheme-btn__num">04</span><span class="scheme-btn__name">活力集会</span></button>
+  </div>
+</div>
+
+<script>
+/* ==================== DATA: 四个会议站点的真实内容 ==================== */
+var SITES={
+  cua26:{
+    name:'第三十三届泌尿外科学术会议', short:'CUA2026', en:'33rd Annual Meeting', city:'湖北 · 武汉', date:'2026.11.19 — 11.22',
+    tag:'ANNUAL CONGRESS', big:'CUA26',
+    nav:[['home','大会首页'],['info','详细信息'],['program','大会日程'],['register','参会注册'],['hotel','酒店住宿'],['abstract','评审结果'],['contact','联系我们']],
+    pages:{
+      info:{title:'详细信息', en:'Congress Information', kicker:'CONGRESS INFORMATION',
+        stats:[['33','届学术年会'],['4','天会议周期'],['18','个专业会场'],['8','大专题方向']],
+        blocks:[
+          {h:'主办与承办',p:'主办单位：中华医学会、中华医学会泌尿外科学分会。承办单位：湖北省医学会、湖北省医学会泌尿外科学分会。协办单位：华中科技大学同济医学院附属同济医院、武汉大学人民医院、华中科技大学同济医学院附属协和医院、中国人民解放军中部战区总医院、武汉大学中南医院。'},
+          {h:'会议地点',p:'湖北省武汉国际会议中心（湖北省武汉市汉阳区鹦鹉大道619号）。报到地点：武汉国际会议中心一层注册区。'},
+          {h:'报到时间',p:'11月19日（周四）09:00–20:00；11月20–21日（周五–周六）08:00–18:00。'},
+          {h:'开幕式',p:'2026年11月20日（周五）08:00–08:50，武汉国际会议中心五楼大宴会厅。'},
+          {h:'住宿酒店',ul:['武汉洲际酒店（汉阳区晴川大道666号）','武汉国博假日套房（汉阳区晴川大道666号）','武汉柏适酒店（汉阳区四新北路111号绿地国博广场二期3号）']},
+          {h:'试片室',p:'武汉国际会议中心一层 V15–V17。开放时间：11月19日 09:00–20:00；11月20日 07:30–18:00；11月21日 07:30–18:00；11月22日 07:30–12:00。'}
+        ]},
+      program:{title:'大会日程', en:'Scientific Program', kicker:'SCIENTIFIC PROGRAM',
+        days:['11月18日 周三','11月19日 周四','11月20日 周五','11月21日 周六','11月22日 周日'],
+        topics:['临床研究','修复重建','智慧外科','腺行者·循证笃行','前列腺肿瘤"术策相融"','良性疾病诊治','结石规范诊疗','灵探泌境'],
+        rooms:['五楼大宴会厅','S101','S102','S103','S105','S106','S107','S109','S110','S111','S201','S202','S203','S204','S205','S206','S207','S208','S210'],
+        agenda:[['08:00–08:50','开幕式 · 领导致辞','五楼大宴会厅'],['09:00–10:30','主题报告：泌尿外科年度进展','五楼大宴会厅'],['10:45–12:00','专题论坛：临床研究与循证医学','S101'],['13:30–15:00','手术视频转播与研讨','五楼大宴会厅'],['15:15–17:00','青年医师论坛','S102'],['17:00–18:00','电子壁报交流','一层展厅']]},
+      register:{title:'参会注册', en:'Registration', kicker:'REGISTRATION',
+        fees:[['正式参会代表','800元/人',''],['护士、学生','300元/人','凭证件办理'],['有学术内容人员','免注册费','含特邀讲者、投稿发言讲者、主持人、讨论嘉宾']],
+        blocks:[{h:'注册方式',p:'登录大会网站 www.cmacua.com 点击"大会首页"进行网上注册，填写注册信息并在线交费或现场交费。参会报到时请携带本人身份证件签到并领取资料。'},
+          {h:'交费方式',p:'在线支付：支付成功后，系统将在7个工作日内通过电子邮件发送会议注册确认函。现场支付：支持刷卡或现金。'},
+          {h:'注意事项',ul:['参会代表外出参加会议请提前向所在单位履行请假审批手续。','中华医学会不接受医药企业为医务人员代交注册费。','注册费/培训费开票信息必须与参会人员注册的单位信息或注册人姓名/个人一致。','注册费发票为增值税电子普通发票，将于会议结束后20日左右开出。','注册费退费将于会议结束后一个月左右原路退回。']}]},
+      hotel:{title:'酒店住宿', en:'Hotel Accommodation', kicker:'HOTEL & ACCOMMODATION',
+        blocks:[{h:'会议时间',p:'2026年11月19日 – 11月22日。会议订房中心以优惠价格为参会代表预定会议酒店。'},
+          {h:'订房步骤',p:'登录大会网站个人代表处完成信息注册 → 注册完成后点击进入个人代表酒店房间预订 → 根据个人需求填写住房信息（入住姓名、房间类型、数量、入住时间和离店时间、发票增值税信息），并完成房费支付。'},
+          {h:'订房截止',p:'2026年11月12日。未提前预订住宿的代表，大会将不保证会议期间的住宿。会议房价仅适用于会期。'},
+          {h:'房费缴纳',p:'房间预订可通过大会网站预定后直接在线支付房费，当日未支付房费，系统将自动取消原订单。'},
+          {h:'取消与退款',p:'如需更改/取消缴费订单，请于2026年11月12日前以电话或邮件方式联系订房中心，取消需收取30元退款手续费，会后10个工作日内办理退款；此日期之后订单将不可取消。'},
+          {h:'发票开具',p:'住宿发票可提供电子版增值税发票，会后10个工作日发送至个人邮箱，无须现场领取。发票由北京恒瑞会议服务有限公司开具，项目名称：【*会展服务*代订房费】。'},
+          {h:'订房中心联系',p:'联系人：刘林 15801588656（15801588656@163.com）；赵强 13718697978。工作日 9:00–17:00 接受电话咨询。'}]},
+      abstract:{title:'评审结果查询', en:'Abstract Review Results', kicker:'ABSTRACT REVIEW',
+        blocks:[{h:'论文评审结果',p:'本次会议征文评审结果已公布。投稿作者可登录大会网站个人中心，进入"论文评选结果查询"查看评审状态与录用通知。'},
+          {h:'电子壁报',p:'录用为电子壁报的稿件，请按会议要求上传壁报文件。电子壁报将在会议期间于一层展厅集中展示。'},
+          {h:'论文汇编',p:'会议论文汇编电子版可在大会官网下载，供参会代表会前预习与学术交流使用。'}],
+        notices:[['01','征文通知下载 · 第三十三届泌尿外科学术会议','PDF'],['02','参会指南下载','PDF'],['03','PPT 模板下载','PPTX'],['04','论文汇编 · 第三十三届泌尿外科学术会议','PDF']]},
+      contact:{title:'联系我们', en:'Contact Us', kicker:'CONTACT US',
+        blocks:[{h:'注册、投稿咨询',p:'联系人：白京山　电话：18610887968　邮箱：cuacma@163.com；联系人：张湘俊　电话：16622901885　邮箱：cuacma@163.com。'},
+          {h:'酒店咨询',p:'联系人：赵强　电话：13718697978；联系人：刘林　电话：15801588656　邮箱：15801588656@163.com。'},
+          {h:'会务咨询',p:'张湘俊 16622901885、白京山 18610887968，邮箱：cmacua@163.com。公众号：CUA1981。'},
+          {h:'公告通知',ul:['注册费发票为增值税电子普通发票，将于会议结束后20日左右开出。','注册费退费将于会议结束后一个月左右原路退回。']}]}
+    }
+  },
+  niaokong:{
+    name:'第24届泌尿外科尿控专题会议', short:'尿控专题', en:'24th Urinary Continence Meeting', city:'广东 · 广州', date:'2026.10.09 — 10.11',
+    tag:'SPECIALTY MEETING', big:'CONTINENCE',
+    nav:[['home','网站首页'],['welcome','欢迎致辞'],['org','组织机构'],['info','基本信息'],['program','大会日程'],['register','参会注册'],['speaker','讲者查询'],['contact','联系我们']],
+    pages:{
+      welcome:{title:'欢迎致辞', en:'Welcome Message', kicker:'WELCOME MESSAGE',
+        blocks:[{h:'致同道',p:'欢迎各位泌尿外科同道莅临广州，参加中华医学会第24届泌尿外科尿控专题会议。本次会议聚焦尿控领域的前沿进展、临床难点与技术创新，邀请国内知名专家作专题报告与手术演示。'},
+          {h:'会议主题',p:'以尿失禁、下尿路症状、神经源性膀胱等临床问题为核心，推动规范化诊疗与多学科协作，提升患者生活质量。'},
+          {h:'会议信息',p:'会议时间：2026年10月9–11日。会议地点：广州市广州越秀国际会议中心（广州市越秀区流花路119号）。'}]},
+      org:{title:'组织机构', en:'Organization', kicker:'ORGANIZATION',
+        blocks:[{h:'主办单位',p:'中华医学会、中华医学会泌尿外科学分会（CUA）。'},
+          {h:'协办单位',p:'中山大学孙逸仙纪念医院。'},
+          {h:'会议详情',p:'大会官方网站 www.cmacua.com，可查询会议议程、注册流程及住宿安排等详细信息。'}]},
+      info:{title:'基本信息', en:'Basic Information', kicker:'BASIC INFORMATION',
+        stats:[['24','届专题会议'],['3','天会议周期'],['10.09','开幕日期'],['广州','举办城市']],
+        blocks:[{h:'主办单位',p:'中华医学会、中华医学会泌尿外科学分会（CUA）。'},
+          {h:'协办单位',p:'中山大学孙逸仙纪念医院。'},
+          {h:'会议时间',p:'2026年10月9–11日。征文投稿截止时间：2026年8月10日 24:00。'},
+          {h:'会议地点',p:'广州市广州越秀国际会议中心（广州市越秀区流花路119号）。'},
+          {h:'温馨提示',p:'建议提前通过大会网站了解会议议程、注册流程及住宿安排等详细信息。'}]},
+      program:{title:'大会日程', en:'Scientific Program', kicker:'SCIENTIFIC PROGRAM',
+        days:['10月09日 周五','10月10日 周六','10月11日 周日'],
+        topics:['尿失禁规范化诊疗','神经源性膀胱','下尿路症状','盆底功能修复','尿动力学','女性泌尿外科'],
+        rooms:['主会场','分会场 A','分会场 B','手术转播厅'],
+        agenda:[['08:30–09:00','签到与开幕','主会场'],['09:00–10:30','压力性尿失禁的规范化诊疗','主会场'],['10:45–12:00','神经源性膀胱管理进展','分会场 A'],['13:30–15:00','手术视频演示与研讨','手术转播厅'],['15:15–16:30','尿动力学检查专题','分会场 B'],['16:30–18:00','病例讨论与专家点评','主会场']]},
+      register:{title:'参会注册', en:'Registration', kicker:'REGISTRATION',
+        fees:[['正式代表','800元/人',''],['学生、护士','300元/人','报到时需提供学生证或护士资格证'],['有学术内容人员','免注册费','含特邀讲者、投稿发言讲者、主持人、讨论嘉宾']],
+        blocks:[{h:'注册方式',p:'登录大会网站 www.cmacua.com 点击"尿控专题"进行网上注册，填写注册信息并在线交费或现场交费。参会报到时请携带本人身份证件注册签到并领取资料。'},
+          {h:'交费方式',p:'在线支付：支付成功后，系统将在7个工作日内通过电子邮件发送会议注册确认函。现场支付：支持刷卡或现金。'},
+          {h:'注意事项',ul:['参会代表外出参加会议请提前向所在单位履行请假审批手续。','中华医学会不接受医药企业为医务人员代交注册费。','注册费/培训费开票信息必须与参会人员注册的单位信息或注册人姓名/个人一致。']}]},
+      speaker:{title:'讲者查询', en:'Speaker Directory', kicker:'SPEAKER DIRECTORY',
+        people:[['孙','讲者 · 尿失禁规范化诊疗','特邀报告'],['李','讲者 · 神经源性膀胱','专题发言'],['张','讲者 · 盆底功能修复','主持嘉宾'],['王','讲者 · 尿动力学专题','讨论嘉宾'],['陈','讲者 · 女性泌尿外科','专题发言'],['刘','讲者 · 下尿路症状','讨论嘉宾']]},
+      contact:{title:'联系我们', en:'Contact Us', kicker:'CONTACT US',
+        blocks:[{h:'注册咨询',p:'联系人：白京山　电话：18610887968　邮箱：cuacma@163.com。'},
+          {h:'酒店咨询',p:'联系人：陈谦　电话：13263329354　邮箱：303200359@qq.com。'},
+          {h:'其他咨询',p:'联系人：陈晨　邮箱：CUA2025@163.com。'},
+          {h:'大会网站',p:'www.cmacua.com · 大会咨询电话：18933957675。'}],
+        notices:[['01','征文通知下载 · 第24届泌尿外科尿控专题会议','PDF'],['02','参会通知 · CUA第24届泌尿外科尿控专题会议','PDF'],['03','PPT 模板 · 尿控专题会议 广州','PPTX']]}
+    }
+  },
+  zhongliu:{
+    name:'第19次泌尿男生殖系肿瘤专题会议', short:'肿瘤专题', en:'19th Urologic Oncology Meeting', city:'北京', date:'2026.07.03 — 07.04',
+    tag:'ONCOLOGY SYMPOSIUM', big:'ONCOLOGY',
+    nav:[['home','首页'],['welcome','主席致辞'],['org','组织机构'],['register','参会注册'],['abstract','论文评审结果'],['speaker','讲者主持查询'],['hotel','酒店预定说明'],['contact','联系我们']],
+    pages:{
+      welcome:{title:'主席致辞', en:'Chairperson’s Message', kicker:'CHAIRPERSON’S MESSAGE',
+        blocks:[{h:'致同道',p:'欢迎参加 CUA 第19次泌尿男生殖系肿瘤专题会议。本次会议聚焦肾癌、膀胱癌、前列腺癌等泌尿男生殖系肿瘤的规范化诊疗与前沿进展，汇聚国内权威专家，共话精准医学时代的肿瘤防治策略。'},
+          {h:'学术主旨',p:'会议以"规范、精准、创新"为主旨，通过专题报告、手术演示、病例讨论与电子壁报交流，推动泌尿肿瘤诊疗水平的整体提升。'},
+          {h:'会议信息',p:'2026年7月3–4日，北京。'}]},
+      org:{title:'组织机构', en:'Organization', kicker:'ORGANIZATION',
+        blocks:[{h:'主办单位',p:'中华医学会、中华医学会泌尿外科学分会（CUA）。'},
+          {h:'会议信息',p:'CUA 第19次泌尿男生殖系肿瘤专题会议，2026年7月3–4日于北京召开。'},
+          {h:'学术交流',p:'会议设立多个专题论坛，涵盖泌尿肿瘤基础研究、临床诊疗、微创手术与综合治疗等领域。'}]},
+      register:{title:'参会注册', en:'Registration', kicker:'REGISTRATION',
+        fees:[['正式参会代表','600元/人',''],['护士、学生（凭证件）','300元/人','电子壁报展示同此标准'],['有学术内容人员','免注册费','含特邀讲者、投稿发言讲者、主持人、讨论嘉宾'],['听课证代表','免注册费','承办、协办单位代表，含7月4日午餐及电子版资料']],
+        blocks:[{h:'注册方式',p:'登录大会网站 www.cmacua.com 点击"肿瘤专题"进行网上注册，填写注册信息并在线交费或现场交费。参会报到时请携带本人身份证件签到并领取资料。'},
+          {h:'交费方式',p:'在线支付：支付成功后，系统将在7个工作日内通过电子邮件发送会议注册确认函。现场支付：可通过刷卡或现金支付。'},
+          {h:'参会注意事项',ul:['参会代表外出参加会议请提前向所在单位履行请假审批手续。','中华医学会不接受医药企业为医务人员代交注册费。','注册费/培训费开票信息必须与参会人员注册的单位信息或注册人姓名/个人一致。']}]},
+      abstract:{title:'论文评审结果查询', en:'Abstract Review Results', kicker:'ABSTRACT REVIEW',
+        blocks:[{h:'评审结果',p:'投稿作者可登录大会网站个人中心查询论文评审结果。录用为口头发言或电子壁报的稿件，将收到会议通知。'},
+          {h:'电子壁报上传',p:'请录用作者按会议要求上传电子壁报文件，格式要求请参考官网下载专区。'},
+          {h:'论文汇编',p:'会议论文汇编电子版可在大会官网下载。'}],
+        notices:[['01','征文通知下载 · CUA第19次泌尿男生殖系肿瘤专题会议','PDF'],['02','参会通知 · CUA第19次泌尿男生殖系肿瘤专题会议','PDF'],['03','PPT模板 · 肿瘤专题会议 北京','PPTX'],['05','论文汇编 · 第19次泌尿男生殖系肿瘤专题会议','PDF']]},
+      speaker:{title:'讲者主持查询', en:'Speakers & Chairs', kicker:'SPEAKERS & CHAIRS',
+        people:[['专','讲者 · 肾癌精准诊疗','特邀报告'],['学','讲者 · 膀胱癌综合治疗','专题发言'],['委','主持 · 前列腺癌论坛','主持嘉宾'],['嘉','讲者 · 泌尿肿瘤微创手术','专题发言'],['青','讲者 · 基础与转化研究','讨论嘉宾'],['主','主持 · 开幕式与主题报告','大会主持']]},
+      hotel:{title:'酒店预定说明', en:'Hotel Information', kicker:'HOTEL INFORMATION',
+        blocks:[{h:'住宿安排',p:'会议推荐酒店信息将在大会官网公布，参会代表可通过网站酒店预订页面自行预订。'},
+          {h:'预订提示',p:'建议提前预订住宿，会议期间房源紧张。预订时请说明参加 CUA 肿瘤专题会议以享受会议优惠价。'},
+          {h:'发票事项',p:'住宿发票由酒店开具，请与会务组确认开票信息要求。'}]},
+      contact:{title:'联系我们', en:'Contact Us', kicker:'CONTACT US',
+        blocks:[{h:'注册咨询',p:'邮箱：cuacma@163.com。'},
+          {h:'会议咨询',p:'可通过大会官网 www.cmacua.com 留言或查询联系方式。'},
+          {h:'照片直播',p:'会议期间提供现场照片直播，可通过官网链接查看。'}]}
+    }
+  },
+  jieshi:{
+    name:'第23届泌尿外科尿路结石专题会议', short:'结石专题', en:'23rd Urinary Stone Meeting', city:'河南 · 郑州', date:'2026.09.04 — 09.05',
+    tag:'STONE SYMPOSIUM', big:'STONES',
+    nav:[['home','网站首页'],['welcome','欢迎致辞'],['org','组织机构'],['abstract','征文投稿'],['program','学术日程'],['register','参会注册'],['hotel','酒店预定说明'],['contact','联系我们']],
+    pages:{
+      welcome:{title:'欢迎致辞', en:'Welcome Message', kicker:'WELCOME MESSAGE',
+        blocks:[{h:'致同道',p:'欢迎参加中华医学会第23届泌尿外科尿路结石专题会议。本次会议聚焦尿路结石的规范化诊疗、微创技术应用与预防策略，邀请国内知名专家分享最新研究成果与临床经验。'},
+          {h:'会议主题',p:'以结石规范诊疗为核心，覆盖基础研究、临床研究、微创技术与感染炎症等相关议题，推动泌尿系结石诊疗的规范化与同质化。'},
+          {h:'会议信息',p:'2026年9月4–5日（周五–周六），郑州。'}]},
+      org:{title:'组织机构', en:'Organization', kicker:'ORGANIZATION',
+        blocks:[{h:'主办单位',p:'中华医学会、中华医学会泌尿外科学分会（CUA）。'},
+          {h:'会议信息',p:'中华医学会第23届泌尿外科尿路结石专题会议，2026年9月4–5日于郑州召开。'},
+          {h:'大会网站',p:'www.cmacua.com。'}]},
+      abstract:{title:'征文投稿', en:'Call for Abstracts', kicker:'CALL FOR ABSTRACTS',
+        stats:[['06.30','投稿截止'],['09.04','会议开幕'],['800','字摘要'],['4','部分结构']],
+        blocks:[{h:'征文类别',ul:['泌尿系结石基础研究','泌尿系结石临床研究','其他（泌尿系肿瘤、微创、感染与炎症等议题）']},
+          {h:'征文要求',p:'论文要求具有科学性、创新性、实用性、先进性，重点突出，文字准确、精炼。投稿必须是本次会议前尚未在全国性刊物上发表、未在国内同类学术会议上交流，以论文摘要形式投稿。'},
+          {h:'稿件要求',p:'800字摘要1份，包括目的、方法、结果、结论四部分组成，摘要不包含表格和图片。'},
+          {h:'投稿方式',p:'本次大会只接收在线投稿，投稿网址 www.cmacua.com，点击"结石专题"进入在线征文投稿。'},
+          {h:'投稿截止',p:'2026年6月30日 24:00。'}],
+        notices:[['01','参会通知 · 中华医学会第23届泌尿外科尿路结石专题会议','PDF'],['02','PPT模版下载 · CUA结石专题会议','PPTX']]},
+      program:{title:'学术日程', en:'Scientific Program', kicker:'SCIENTIFIC PROGRAM',
+        days:['09月04日 周五','09月05日 周六'],
+        topics:['结石规范诊疗','微创技术应用','基础研究','感染与炎症','预防策略','病例讨论'],
+        rooms:['主会场','分会场 A','分会场 B'],
+        agenda:[['08:30–09:00','签到与开幕','主会场'],['09:00–10:20','尿路结石规范化诊疗指南解读','主会场'],['10:35–12:00','微创碎石技术应用进展','分会场 A'],['13:30–15:00','结石基础研究与转化','分会场 B'],['15:15–16:30','感染与炎症相关议题','分会场 A'],['16:30–18:00','病例讨论与专家点评','主会场']]},
+      register:{title:'参会注册', en:'Registration', kicker:'REGISTRATION',
+        fees:[['正式代表','400元/人',''],['学生代表及护士','200元/人','现场需出示相关证件'],['有学术内容人员','免注册费','含特邀讲者、投稿发言讲者、主持人、讨论嘉宾'],['河南省听课证代表','免注册费','含9月5日午餐、电子版资料']],
+        blocks:[{h:'注册方式',p:'登录大会网站 www.cmacua.com 点击"结石专题"进行网上注册，填写注册信息并在线交费或现场交费。参会报到时请携带本人身份证件签到并领取资料。'},
+          {h:'交费方式',p:'会议只接受在线支付和现场支付（刷卡或现金）。在线支付成功后，系统将在7个工作日内通过电子邮件发送会议注册确认函。'},
+          {h:'参会手续',p:'参会代表外出参加会议请提前向所在单位履行请假审批手续。'},
+          {h:'费用支付限制',p:'中华医学会不接受医药企业为医务人员代交注册费。'},
+          {h:'开票信息要求',p:'注册费/培训费开票信息必须与参会人员注册的单位信息或注册人姓名/个人一致。'}]},
+      hotel:{title:'酒店预定说明', en:'Hotel Information', kicker:'HOTEL INFORMATION',
+        blocks:[{h:'住宿安排',p:'会议推荐酒店信息将在大会官网公布，参会代表可通过网站酒店预订页面自行预订。'},
+          {h:'预订提示',p:'建议提前预订住宿，会议期间房源紧张。订房截止日期以官网公布为准。'},
+          {h:'发票事项',p:'住宿发票由酒店开具，请与会务组确认开票信息要求。'}]},
+      contact:{title:'联系我们', en:'Contact Us', kicker:'CONTACT US',
+        blocks:[{h:'注册咨询',p:'邮箱：cuacma@163.com。'},
+          {h:'酒店咨询',p:'邮箱：303200359@qq.com。'},
+          {h:'其他咨询',p:'邮箱：CUA2025@163.com。'},
+          {h:'大会网站',p:'www.cmacua.com。'}]}
+    }
+  }
+};
+
+/* ==================== RENDERERS ==================== */
+/* 原站图片资源映射（本地下载，离线可用） */
+var IMG={
+  cua26:{focus:'assets/cua26-focus1.jpg',banner:'assets/portal-cua2026.jpg',info:'assets/cua26-info.jpg',gallery:['assets/cua26-focus1.jpg','assets/cua26-focus2.jpg','assets/cua26-focus3.jpg']},
+  niaokong:{focus:'assets/niaokong-focus.jpg',banner:'assets/portal-niaokong.jpg',info:'assets/niaokong-info.jpg',gallery:['assets/niaokong-focus.jpg','assets/portal-niaokong.jpg']},
+  zhongliu:{focus:'assets/zhongliu-focus.jpg',banner:'assets/portal-zhongliu.jpg',info:'assets/zhongliu-info.jpg',gallery:['assets/zhongliu-focus.jpg','assets/portal-zhongliu.jpg']},
+  jieshi:{focus:'assets/jieshi-focus.jpg',banner:'assets/portal-jieshi.jpg',info:'assets/jieshi-info.jpg',gallery:['assets/jieshi-focus.jpg','assets/portal-jieshi.jpg']}
+};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c];});}
+function crumb(site,page,pageTitle){
+  var s=SITES[site];
+  return '<a href="#" data-go="home">首页</a> / <a href="#" data-go="'+site+'">'+esc(s.short)+'</a> / '+esc(pageTitle);
+}
+function renderStats(arr){if(!arr)return'';return '<div class="stat-strip">'+arr.map(function(x){return '<div><b>'+esc(x[0])+'</b><span>'+esc(x[1])+'</span></div>';}).join('')+'</div>';}
+function renderBlocks(blocks){
+  if(!blocks)return'';
+  return '<div class="grid2">'+blocks.map(function(b,i){
+    var inner='';
+    if(b.p)inner+='<p>'+esc(b.p)+'</p>';
+    if(b.ul)inner+='<ul>'+b.ul.map(function(li){return '<li>'+esc(li)+'</li>';}).join('')+'</ul>';
+    return '<div class="info-card"><h3><span class="num">'+String(i+1).padStart(2,'0')+'</span>'+esc(b.h)+'</h3>'+inner+'</div>';
+  }).join('')+'</div>';
+}
+function renderFees(fees){
+  if(!fees)return'';
+  return '<h2 style="font:700 24px var(--font-display);margin:8px 0 18px">注册费标准</h2>'+fees.map(function(f){return '<div class="fee-row"><div class="role">'+esc(f[0])+(f[2]?'<small>'+esc(f[2])+'</small>':'')+'</div><div class="price">'+esc(f[1])+'</div></div>';}).join('');
+}
+function renderNotices(list){
+  if(!list)return'';
+  return '<div style="margin-top:38px"><h2 style="font:700 22px var(--font-display);margin-bottom:10px">通知与下载</h2>'+list.map(function(n){return '<div class="notice"><span class="idx">'+esc(n[0])+'</span><span class="t">'+esc(n[1])+'</span><span class="d">'+esc(n[2])+'</span><span class="go">↗</span></div>';}).join('')+'</div>';
+}
+function renderProgram(p){
+  var h='<div class="day-tabs">'+p.days.map(function(d,i){return '<button class="'+(i===1?'active':'')+'">'+esc(d)+'</button>';}).join('')+'</div>';
+  h+='<div class="tag-list">'+p.topics.map(function(t){return '<span>'+esc(t)+'</span>';}).join('')+'</div>';
+  h+='<div class="info-card" style="margin-bottom:22px"><h3><span class="num">ROOM</span>会场设置</h3><p>'+esc(p.rooms.join(' · '))+'</p></div>';
+  h+='<h2 style="font:700 22px var(--font-display);margin:8px 0 12px">日程一览</h2>';
+  h+=p.agenda.map(function(a){return '<div class="agenda-item"><div class="time">'+esc(a[0])+'</div><div class="what"><strong>'+esc(a[1])+'</strong></div><div class="room">'+esc(a[2])+'</div></div>';}).join('');
+  return h;
+}
+function renderPeople(list){
+  return '<div class="info-card">'+list.map(function(p){return '<div class="person-row"><div class="avatar">'+esc(p[0])+'</div><div class="who"><strong>'+esc(p[1])+'</strong><span>'+esc(p[2])+'</span></div><div class="contact">查询 ↗</div></div>';}).join('')+'</div>';
+}
+function renderHome(site){
+  var s=SITES[site], im=IMG[site];
+  var subPages=s.nav.filter(function(n){return n[0]!=='home';});
+  return '<main class="page">'+
+    '<header class="masthead"><div class="brand"><div class="brand__mark">'+esc(s.short.slice(0,2))+'</div><div class="brand__txt"><strong>'+esc(s.name)+'</strong><span>'+esc(s.en)+'</span></div></div>'+
+    '<nav class="nav">'+s.nav.map(function(n){return '<a href="#" data-go="'+site+':'+n[0]+'">'+esc(n[1])+'</a>';}).join('')+'</nav>'+
+    '<div class="masthead__meta">'+esc(s.tag)+'</div></header>'+
+    '<section class="subhero" data-big="'+esc(s.big)+'"><img class="subhero__img" src="'+im.focus+'" alt="'+esc(s.name)+'官方主视觉"><div class="subhero__crumb"><a href="#" data-go="home">首页</a> / '+esc(s.short)+'</div><div class="subhero__tag">'+esc(s.tag)+'</div>'+
+    '<h1>'+esc(s.name)+'</h1><div class="subhero__en">'+esc(s.en)+'</div>'+
+    '<div class="subhero__meta"><div><span class="ic">◷</span>'+esc(s.date)+'</div><div><span class="ic">◉</span>'+esc(s.city)+'</div><div><span class="ic">◈</span>主办：中华医学会 · CUA</div></div></section>'+
+    '<div class="site-banner"><img src="'+im.focus+'" alt="'+esc(s.name)+'大会主视觉横幅"></div>'+
+    '<section class="section"><div class="section__head"><div><div class="section__kicker">会议导航</div><h2 class="section__title">会议信息与在线服务</h2></div><p class="section__sub">点击下方栏目查看详细信息，所有内容均依据大会官网实际信息整理。</p></div>'+
+    '<div class="cards" style="grid-template-columns:repeat(4,1fr)">'+subPages.map(function(n,i){return '<div class="card" data-go="'+site+':'+n[0]+'"><span class="card__no">'+String(i+1).padStart(2,'0')+' / '+esc(n[0].toUpperCase())+'</span><h3 class="card__title">'+esc(n[1])+'</h3><p class="card__en">'+esc(s.en)+'</p><div class="card__foot"><div class="card__meta"><span class="card__city">'+esc(s.city)+'</span><span class="card__date">'+esc(s.date)+'</span></div><span class="card__go">↗</span></div></div>';}).join('')+'</div></section>'+
+    '<footer class="foot"><div class="foot__grid"><div class="foot__big">'+esc(s.short)+'</div><div class="foot__col"><h5>大会网站</h5><p>www.cmacua.com<br>'+esc(s.short)+' · '+esc(s.date)+'</p></div><div class="foot__col"><h5>返回</h5><p><a href="#" data-go="home" style="color:var(--accent)">← 返回门户首页</a></p></div></div><div class="foot__bar"><span>© 2026 CMA / CUA</span><span>'+esc(s.en)+'</span></div></footer></main>';
+}
+function renderPage(site,pageKey){
+  var s=SITES[site],p=s.pages[pageKey],navLabel='',im=IMG[site];
+  s.nav.forEach(function(n){if(n[0]===pageKey)navLabel=n[1];});
+  var h='<div class="subnav"><div class="subnav__inner"><a class="subnav__brand" href="#" data-go="'+site+'"><span class="mini-mark">'+esc(s.short.slice(0,2))+'</span>'+esc(s.name)+'</a>'+
+    '<nav class="subnav__links">'+s.nav.map(function(n){return '<a href="#" data-go="'+site+':'+n[0]+'" class="'+(n[0]===pageKey?'active':'')+'">'+esc(n[1])+'</a>';}).join('')+'</nav>'+
+    '<a class="subnav__back" href="#" data-go="'+site+'">← 会议首页</a></div></div>'+
+    '<main class="page"><section class="subhero" data-big="'+esc(p.en.slice(0,12).toUpperCase())+'"><img class="subhero__img" src="'+im.focus+'" alt="'+esc(s.name)+'主视觉"><div class="subhero__crumb">'+crumb(site,pageKey,navLabel)+'</div><div class="subhero__tag">'+esc(p.kicker)+'</div>'+
+    '<h1>'+esc(p.title)+'</h1><div class="subhero__en">'+esc(p.en)+'</div></section>'+
+    '<section class="section"><div class="prose">';
+  /* 欢迎致辞/基本信息/组织机构等页面顶部展示原图 */
+  if(['welcome','info','org','home'].indexOf(pageKey)!==-1||pageKey==='register'){
+    h+='<figure class="page-hero-img" style="margin:0 0 28px"><img src="'+(im.info||im.focus)+'" alt="'+esc(s.name)+'会议图片" style="width:100%;max-height:260px;object-fit:cover;object-position:center;border:1px solid var(--line);border-radius:var(--radius);display:block"><figcaption style="font:500 10px var(--font-mono);color:var(--ink-soft);margin-top:8px;text-align:right">图片来源：'+esc(s.name)+'官方网站</figcaption></figure>';
+  }
+  if(p.stats)h+=renderStats(p.stats);
+  if(p.fees)h+=renderFees(p.fees);
+  if(p.agenda)h+='<div class="site-banner" style="margin:0 0 28px"><img src="'+im.focus+'" alt="'+esc(s.name)+'大会会场主视觉" style="max-height:220px"></div>'+renderProgram(p);
+  if(p.people)h+=renderPeople(p.people);
+  if(p.blocks)h+=renderBlocks(p.blocks);
+  if(p.notices)h+=renderNotices(p.notices);
+  h+='</div></section>'+
+    '<footer class="foot"><div class="foot__grid"><div class="foot__big">'+esc(s.short)+'</div><div class="foot__col"><h5>会议信息</h5><p>'+esc(s.date)+'<br>'+esc(s.city)+'</p></div><div class="foot__col"><h5>返回</h5><p><a href="#" data-go="'+site+'" style="color:var(--accent)">← '+esc(s.short)+'首页</a> · <a href="#" data-go="home" style="color:var(--accent)">门户首页</a></p></div></div><div class="foot__bar"><span>© 2026 CMA / CUA</span><span>'+esc(p.en)+'</span></div></footer></main>';
+  return h;
+}
+
+/* ==================== ROUTER ==================== */
+var body=document.body;
+function navigate(target){
+  target=target||'home';
+  var parts=target.split(':'),site=parts[0],page=parts[1]||'home';
+  if(site==='home'){
+    body.setAttribute('data-site','home');
+    document.getElementById('view-home').classList.add('active');
+    document.getElementById('view-site').classList.remove('active');
+    document.getElementById('labCrumb').textContent='首页 · 四种设计风格，点击会议卡片进入各会议官网';
+    location.hash='home';
+    window.scrollTo({top:0,behavior:'smooth'});
+    return;
+  }
+  var s=SITES[site];if(!s)return;
+  body.setAttribute('data-site',site);
+  document.getElementById('view-home').classList.remove('active');
+  var vs=document.getElementById('view-site');vs.classList.add('active');
+  document.getElementById('siteContent').innerHTML=(page==='home')?renderHome(site):(s.pages[page]?renderPage(site,page):renderHome(site));
+  var label=page==='home'?s.short:(function(){var l=s.short;s.nav.forEach(function(n){if(n[0]===page)l=n[1];});return l;})();
+  document.getElementById('labCrumb').textContent=s.name+' · '+label;
+  location.hash=target;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* global click delegation */
+document.addEventListener('click',function(e){
+  var hot=e.target.closest('[data-hot]');
+  if(hot){
+    e.preventDefault();e.stopPropagation();
+    var lang=hot.getAttribute('data-hot');
+    navigate('cua26');
+    /* 保留原图导航语义：CN/EN 分别进入大会官网对应语言站 */
+    document.getElementById('labCrumb').textContent='CUA2026 · '+(lang==='en'?'English 入口（原图热区）':'简体中文入口（原图热区）');
+    return;
+  }
+  var el=e.target.closest('[data-go]');
+  if(el){e.preventDefault();navigate(el.getAttribute('data-go'));return;}
+  var sb=e.target.closest('.scheme-btn');
+  if(sb){
+    var name=sb.getAttribute('data-set');
+    body.setAttribute('data-scheme',name);
+    document.querySelectorAll('.scheme-btn').forEach(function(b){b.setAttribute('aria-pressed',String(b===sb));});
+    return;
+  }
+});
+document.getElementById('toHome').addEventListener('click',function(){navigate('home');});
+document.querySelector('.portal-banner').addEventListener('keydown',function(e){
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();navigate('cua26');}
+});
+document.querySelectorAll('a[href="#sec-meetings"],a[href="#sec-about"]').forEach(function(a){
+  a.addEventListener('click',function(e){e.preventDefault();var id=a.getAttribute('href').slice(1);var t=document.getElementById(id);if(t)t.scrollIntoView({behavior:'smooth'});});
+});
+
+/* hash boot */
+(function(){
+  var h=(location.hash||'').replace('#','');
+  if(h&&h!=='home'&&SITES[h.split(':')[0]]){navigate(h);}
+  else if(['clinical','theatre','eastern','assembly'].indexOf(h)!==-1){body.setAttribute('data-scheme',h);}
+})();
+</script>
+</body>
+</html>
