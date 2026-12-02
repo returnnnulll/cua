@@ -97,7 +97,7 @@ body[data-site="jieshi"]{
    ============================================================ */
 .view{display:none;animation:fadeUp .5s ease both}
 .view.active{display:block}
-@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes fadeUp{from{opacity:0}to{opacity:1}}
 
 .page{max-width:1440px;margin:0 auto;padding:0 var(--pad) 140px}
 
@@ -403,22 +403,43 @@ body[data-site="jieshi"] .fee-row{border-left:4px solid var(--accent)}
 .panel-page__head .en{font:400 13px var(--font-mono);color:var(--ink-soft)}
 .lab{left:auto;right:20px;transform:none;width:min(92vw,760px)}
 
+/* --- 移动端悬浮导航 dock --- */
+.dock{display:none;position:fixed;flex-direction:column;gap:8px}
+.dock__handle{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:10px 16px;border-radius:18px;background:var(--accent);color:#fff;box-shadow:0 12px 30px rgba(0,0,0,.24);font-weight:700}
+.dock__dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.85;flex:0 0 auto}
+.dock__label{flex:1;text-align:left;font-size:14px}
+.dock__chev{font-size:18px;transition:transform .25s}
+body.dock-open .dock__chev{transform:rotate(180deg)}
+.dock__panel{display:none;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 18px 46px rgba(0,0,0,.28);max-height:64vh;overflow-y:auto}
+body.dock-open .dock__panel{display:block}
+.dock__title{font:600 10px var(--font-mono);letter-spacing:.14em;color:var(--accent);margin-bottom:12px}
+.dock__grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.dock__item{display:flex;align-items:center;gap:8px;padding:12px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface);text-align:left;color:var(--ink-soft)}
+.dock__item.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.dock__item b{font:600 10px var(--font-mono);opacity:.7}
+.dock__item span{font-size:12.5px;font-weight:700;line-height:1.3}
+.dock__foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.dock__home{font:600 11px var(--font-mono);color:var(--accent)}
+.dock__schemes{display:flex;gap:6px}
+.dock__scheme{flex:0 0 22px;min-width:0;width:22px;height:22px;padding:0;border-radius:50%;border:2px solid transparent;display:grid;place-items:center}
+.dock__scheme[aria-pressed="true"]{border-color:var(--ink);transform:scale(1.1)}
+.dock__scrim{display:none;position:fixed;inset:0;background:rgba(4,12,20,.42);z-index:410}
+body.dock-open .dock__scrim{display:block}
+
 /* ============================================================
    7. RESPONSIVE
    ============================================================ */
 @media(max-width:960px){
   .nav,.subnav__links{display:none}
   .console{grid-template-columns:1fr}
-  .side{transform:translateX(-100%);width:min(84vw,300px);box-shadow:14px 0 40px rgba(0,0,0,.18)}
-  body.side-open .side{transform:none}
-  body.side-open .side-overlay{display:block;position:fixed;inset:0;background:rgba(4,12,20,.46);z-index:250}
-  .side__close,.console__menu{display:grid;place-items:center;width:38px;height:38px;border:1px solid var(--line);border-radius:var(--radius);color:var(--accent);font-size:17px}
-  .side__close{margin-left:auto}
+  .side,.side-overlay{display:none}
+  .console__menu{display:none}
+  .dock{display:flex;left:14px;right:14px;bottom:14px;z-index:420}
+  .lab{display:none}
   .console__main{grid-column:1}
   .console__top{padding:14px 18px}
-  .console__body{padding:24px 18px 180px}
+  .console__body{padding:24px 18px 150px}
   .fact-grid{grid-template-columns:repeat(2,1fr)}
-  .lab{right:12px;left:12px;width:auto}
   .hero{grid-template-columns:1fr;gap:34px}.hero__art{width:min(100%,420px);margin:0 auto;overflow:hidden}
   body[data-scheme="eastern"] .hero{grid-template-columns:1fr}body[data-scheme="eastern"] .hero__art{order:-1}
   .cards,.grid2{grid-template-columns:1fr}.about{grid-template-columns:1fr}
@@ -748,10 +769,19 @@ function panelLabel(site,pageKey){
   return label;
 }
 function renderShell(site,pageKey){
-  var s=SITES[site],im=IMG[site];
+  var s=SITES[site],im=IMG[site],label=panelLabel(site,pageKey);
   var items=s.nav.map(function(n,i){
     var active=(n[0]===pageKey)?' active':'';
     return '<button class="side__item'+active+'" data-panel="'+site+':'+n[0]+'"><span class="side__num">'+String(i+1).padStart(2,'0')+'</span><span class="side__txt">'+esc(n[1])+'</span><span class="side__arrow">›</span></button>';
+  }).join('');
+  var dockItems=s.nav.map(function(n,i){
+    var active=(n[0]===pageKey)?' active':'';
+    return '<button class="dock__item'+active+'" data-panel="'+site+':'+n[0]+'"><b>'+String(i+1).padStart(2,'0')+'</b><span>'+esc(n[1])+'</span></button>';
+  }).join('');
+  var schemeNames={clinical:'临床精密',theatre:'手术剧场',eastern:'东方学术',assembly:'活力集会'};
+  var currentScheme=document.body.getAttribute('data-scheme')||'clinical';
+  var schemeItems=Object.keys(schemeNames).map(function(k){
+    return '<button class="scheme-btn dock__scheme" data-set="'+k+'" aria-pressed="'+(k===currentScheme)+'" title="'+schemeNames[k]+'"><span class="scheme-btn__dot"></span></button>';
   }).join('');
   return '<div class="console"><aside class="side" id="sideNav" aria-label="会议栏目导航">'+
     '<div class="side__brand"><div class="side__mark">'+esc(s.short.slice(0,2))+'</div><div><strong>'+esc(s.short)+'</strong><span>'+esc(s.name)+'</span></div><button class="side__close" data-close-side aria-label="关闭导航">×</button></div>'+
@@ -760,14 +790,18 @@ function renderShell(site,pageKey){
     '<nav class="side__nav">'+items+'</nav>'+
     '<div class="side__foot"><button class="side__home" data-go="home">← 返回门户首页</button><span class="side__copy">© 2026 CMA / CUA</span></div></aside>'+
     '<div class="side-overlay" data-close-side></div>'+
-    '<div class="console__main"><header class="console__top"><button class="console__menu" data-open-side aria-label="打开导航">☰</button><div><div class="console__crumb">门户 / '+esc(s.short)+'</div><h1 class="console__title" id="panelTitle">'+esc(panelLabel(site,pageKey))+'</h1></div><span class="console__tag" id="panelTag">'+esc(s.tag)+'</span></header><div class="console__body" id="panelContent"></div></div></div>';
+    '<div class="console__main"><header class="console__top"><button class="console__menu" data-open-side aria-label="打开导航">☰</button><div><div class="console__crumb">门户 / '+esc(s.short)+'</div><h1 class="console__title" id="panelTitle">'+esc(label)+'</h1></div><span class="console__tag" id="panelTag">'+esc(s.tag)+'</span></header><div class="console__body" id="panelContent"></div></div>'+
+    '<div class="dock" id="mobileDock"><button class="dock__handle" data-toggle-dock aria-expanded="false"><span class="dock__dot"></span><span class="dock__label" id="dockLabel">'+esc(label)+'</span><span class="dock__chev">⌃</span></button>'+
+    '<div class="dock__panel"><div class="dock__title">全部栏目 · 点击原地切换</div><div class="dock__grid">'+dockItems+'</div>'+
+    '<div class="dock__foot"><button class="dock__home" data-go="home">← 门户首页</button><div class="dock__schemes" aria-label="首页风格">'+schemeItems+'</div></div></div></div>'+
+    '<div class="dock__scrim" data-close-dock></div></div>';
 }
 function renderPanel(site,pageKey){
   var s=SITES[site],p=s.pages[pageKey],im=IMG[site];
   if(pageKey==='home'||!p){
     var facts=[['会议日期',s.date],['举办城市',s.city],['主办单位','中华医学会 · CUA'],['会议周期',s.tag]];
     var links=s.nav.filter(function(n){return n[0]!=='home';}).map(function(n,i){return '<button class="section-link" data-panel="'+site+':'+n[0]+'"><b>'+String(i+1).padStart(2,'0')+'</b><span>'+esc(n[1])+'</span><i>→</i></button>';}).join('');
-    return '<section class="overview"><div class="overview__head"><div class="overview__kicker">'+esc(s.tag)+' · '+esc(s.en)+'</div><h2 class="overview__title">'+esc(s.name)+'</h2><p class="overview__lede">所有会议信息已按栏目整理在左侧导航中。点击任意栏目即可在当前页面查看，不会跳转到新页面。</p></div>'+
+    return '<section class="overview"><div class="overview__head"><div class="overview__kicker">'+esc(s.tag)+' · '+esc(s.en)+'</div><h2 class="overview__title">'+esc(s.name)+'</h2><p class="overview__lede">所有会议信息已按栏目整理在导航中。点击任意栏目即可在当前页面查看，不会跳转到新页面。</p></div>'+
       '<img class="overview__img" src="'+im.focus+'" alt="'+esc(s.name)+'主视觉">'+
       '<dl class="fact-grid">'+facts.map(function(f){return '<div><dt>'+esc(f[0])+'</dt><dd>'+esc(f[1])+'</dd></div>';}).join('')+'</dl>'+
       '<div><div class="side__label">栏目速览</div><div class="section-links">'+links+'</div></div></section>';
@@ -791,10 +825,12 @@ function showPanel(site,pageKey,setHash){
   var label=panelLabel(site,pageKey);
   document.getElementById('panelTitle').textContent=label;
   var tag=document.getElementById('panelTag');if(tag)tag.textContent=s.tag;
-  document.querySelectorAll('.side__item').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-panel')===site+':'+pageKey);});
+  document.querySelectorAll('[data-panel]').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-panel')===site+':'+pageKey);});
+  var dockLabel=document.getElementById('dockLabel');if(dockLabel)dockLabel.textContent=label;
   document.getElementById('labCrumb').textContent=s.name+' · '+label;
   var sc=document.querySelector('.console__body');if(sc)sc.scrollTop=0;
-  document.body.classList.remove('side-open');
+  document.body.classList.remove('side-open','dock-open');
+  var dockToggle=document.querySelector('[data-toggle-dock]');if(dockToggle)dockToggle.setAttribute('aria-expanded','false');
   if(setHash!==false)location.hash=site+':'+pageKey;
 }
 
@@ -831,6 +867,21 @@ document.addEventListener('click',function(e){
     navigate('cua26');
     /* 保留原图导航语义：CN/EN 分别进入大会官网对应语言站 */
     document.getElementById('labCrumb').textContent='CUA2026 · '+(lang==='en'?'English 入口（原图热区）':'简体中文入口（原图热区）');
+    return;
+  }
+  var toggleDock=e.target.closest('[data-toggle-dock]');
+  if(toggleDock){
+    e.preventDefault();
+    var open=!document.body.classList.contains('dock-open');
+    document.body.classList.toggle('dock-open',open);
+    toggleDock.setAttribute('aria-expanded',String(open));
+    return;
+  }
+  var closeDock=e.target.closest('[data-close-dock]');
+  if(closeDock){
+    e.preventDefault();
+    document.body.classList.remove('dock-open');
+    var dt=document.querySelector('[data-toggle-dock]');if(dt)dt.setAttribute('aria-expanded','false');
     return;
   }
   var panel=e.target.closest('[data-panel]');
