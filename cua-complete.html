@@ -353,10 +353,72 @@ body[data-site="jieshi"] .fee-row{border-left:4px solid var(--accent)}
 .scheme-btn[data-set="clinical"] .scheme-btn__dot{background:#0B6E8A}.scheme-btn[data-set="theatre"] .scheme-btn__dot{background:#35E0C0}.scheme-btn[data-set="eastern"] .scheme-btn__dot{background:#A33129}.scheme-btn[data-set="assembly"] .scheme-btn__dot{background:#FF5538}
 
 /* ============================================================
+   6.5 SUB-SITE CONSOLE — 常驻侧栏 + 当前页面板
+   ============================================================ */
+.console{display:grid;grid-template-columns:272px minmax(0,1fr);min-height:100vh}
+.side{position:fixed;inset:0 auto 0 0;width:272px;z-index:300;background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;overflow-y:auto;padding:24px 18px 18px;transition:transform .3s ease}
+.side__brand{display:flex;align-items:center;gap:12px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.side__mark{width:42px;height:42px;flex:0 0 auto;display:grid;place-items:center;background:var(--accent);color:#fff;font:700 12px var(--font-mono);border-radius:var(--radius)}
+.side__brand strong{display:block;font:700 14px/1.3 var(--font-display)}
+.side__brand span{display:block;font-size:11px;color:var(--ink-soft);margin-top:3px;line-height:1.4}
+.side__meta{display:flex;flex-direction:column;gap:7px;padding:16px 0;font:500 11px var(--font-mono);color:var(--ink-soft)}
+.side__meta b{color:var(--accent);font-weight:600;margin-right:6px}
+.side__label{font:600 10px var(--font-mono);letter-spacing:.14em;color:var(--accent);margin:6px 0 10px}
+.side__nav{display:flex;flex-direction:column;gap:4px}
+.side__item{width:100%;display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:var(--radius);border:1px solid transparent;text-align:left;color:var(--ink-soft);transition:all .2s}
+.side__item:hover{background:var(--line-soft);color:var(--ink)}
+.side__item.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.side__num{font:600 10px var(--font-mono);opacity:.7;min-width:20px}
+.side__txt{flex:1;font-size:13px;font-weight:700;line-height:1.35}
+.side__arrow{font-size:16px;opacity:.6}
+.side__foot{margin-top:auto;padding-top:18px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.side__home{font:600 11px var(--font-mono);color:var(--accent);text-align:left}
+.side__copy{font:400 10px var(--font-mono);color:var(--ink-soft)}
+.side__close,.console__menu,.side-overlay{display:none}
+.console__main{grid-column:2;min-width:0;min-height:100vh}
+.console__top{position:sticky;top:0;z-index:120;display:flex;align-items:center;gap:16px;padding:18px clamp(20px,4vw,56px);background:color-mix(in srgb,var(--surface) 94%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.console__crumb{font:500 10px var(--font-mono);letter-spacing:.08em;color:var(--ink-soft);margin-bottom:4px}
+.console__title{font:700 clamp(20px,2.6vw,30px)/1.2 var(--font-display)}
+.console__tag{margin-left:auto;font:600 10px var(--font-mono);letter-spacing:.12em;color:var(--accent);border:1px solid var(--line);padding:6px 12px;border-radius:999px;white-space:nowrap}
+.console__body{padding:clamp(24px,4vw,48px) clamp(20px,4vw,56px) 180px;max-width:1200px}
+.overview{display:grid;gap:28px}
+.overview__head{max-width:760px}
+.overview__kicker{font:600 11px var(--font-mono);letter-spacing:.16em;color:var(--accent);margin-bottom:10px}
+.overview__title{font:700 clamp(28px,4vw,48px)/1.15 var(--font-display);margin-bottom:12px}
+.overview__lede{font-size:14px;line-height:1.9;color:var(--ink-soft);max-width:62ch}
+.overview__img{width:100%;max-height:300px;object-fit:cover;object-position:center;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.fact-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin:0}
+.fact-grid>div{background:var(--surface);padding:18px}
+.fact-grid dt{font:600 10px var(--font-mono);letter-spacing:.1em;color:var(--ink-soft);margin-bottom:7px}
+.fact-grid dd{font:700 15px/1.4 var(--font-display)}
+.section-links{display:grid;gap:8px}
+.section-link{display:flex;align-items:center;gap:14px;padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);text-align:left;transition:all .2s}
+.section-link:hover{border-color:var(--accent);transform:translateX(3px)}
+.section-link b{font:600 10px var(--font-mono);color:var(--accent);min-width:24px}
+.section-link span{flex:1;font-size:14px;font-weight:700}
+.section-link i{font-style:normal;color:var(--accent)}
+.panel-page{max-width:900px}
+.panel-page__head{margin-bottom:28px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+.panel-page__head h2{font:700 clamp(24px,3vw,36px)/1.2 var(--font-display);margin-bottom:6px}
+.panel-page__head .en{font:400 13px var(--font-mono);color:var(--ink-soft)}
+.lab{left:auto;right:20px;transform:none;width:min(92vw,760px)}
+
+/* ============================================================
    7. RESPONSIVE
    ============================================================ */
 @media(max-width:960px){
   .nav,.subnav__links{display:none}
+  .console{grid-template-columns:1fr}
+  .side{transform:translateX(-100%);width:min(84vw,300px);box-shadow:14px 0 40px rgba(0,0,0,.18)}
+  body.side-open .side{transform:none}
+  body.side-open .side-overlay{display:block;position:fixed;inset:0;background:rgba(4,12,20,.46);z-index:250}
+  .side__close,.console__menu{display:grid;place-items:center;width:38px;height:38px;border:1px solid var(--line);border-radius:var(--radius);color:var(--accent);font-size:17px}
+  .side__close{margin-left:auto}
+  .console__main{grid-column:1}
+  .console__top{padding:14px 18px}
+  .console__body{padding:24px 18px 180px}
+  .fact-grid{grid-template-columns:repeat(2,1fr)}
+  .lab{right:12px;left:12px;width:auto}
   .hero{grid-template-columns:1fr;gap:34px}.hero__art{width:min(100%,420px);margin:0 auto;overflow:hidden}
   body[data-scheme="eastern"] .hero{grid-template-columns:1fr}body[data-scheme="eastern"] .hero__art{order:-1}
   .cards,.grid2{grid-template-columns:1fr}.about{grid-template-columns:1fr}
@@ -364,6 +426,11 @@ body[data-site="jieshi"] .fee-row{border-left:4px solid var(--accent)}
   .agenda-item{grid-template-columns:88px 1fr;gap:10px}.agenda-item .room{grid-column:2}
 }
 @media(max-width:560px){
+  .console__tag{display:none}
+  .console__body,.console__top{width:100%;max-width:100%;overflow-x:hidden}
+  .overview__img{max-width:100%}
+  .overview__title{overflow-wrap:anywhere}
+  .fact-grid dd{overflow-wrap:anywhere}
   .lab__top{flex-wrap:wrap}.scheme-btn{min-width:calc(50% - 6px);flex:1 1 calc(50% - 6px)}
   .page{padding-bottom:190px}.hero__year{font-size:clamp(46px,14vw,72px)}
   .subhero__meta{gap:14px}
@@ -673,43 +740,62 @@ function renderProgram(p){
 function renderPeople(list){
   return '<div class="info-card">'+list.map(function(p){return '<div class="person-row"><div class="avatar">'+esc(p[0])+'</div><div class="who"><strong>'+esc(p[1])+'</strong><span>'+esc(p[2])+'</span></div><div class="contact">查询 ↗</div></div>';}).join('')+'</div>';
 }
-function renderHome(site){
-  var s=SITES[site], im=IMG[site];
-  var subPages=s.nav.filter(function(n){return n[0]!=='home';});
-  return '<main class="page">'+
-    '<header class="masthead"><div class="brand"><div class="brand__mark">'+esc(s.short.slice(0,2))+'</div><div class="brand__txt"><strong>'+esc(s.name)+'</strong><span>'+esc(s.en)+'</span></div></div>'+
-    '<nav class="nav">'+s.nav.map(function(n){return '<a href="#" data-go="'+site+':'+n[0]+'">'+esc(n[1])+'</a>';}).join('')+'</nav>'+
-    '<div class="masthead__meta">'+esc(s.tag)+'</div></header>'+
-    '<section class="subhero" data-big="'+esc(s.big)+'"><img class="subhero__img" src="'+im.focus+'" alt="'+esc(s.name)+'官方主视觉"><div class="subhero__crumb"><a href="#" data-go="home">首页</a> / '+esc(s.short)+'</div><div class="subhero__tag">'+esc(s.tag)+'</div>'+
-    '<h1>'+esc(s.name)+'</h1><div class="subhero__en">'+esc(s.en)+'</div>'+
-    '<div class="subhero__meta"><div><span class="ic">◷</span>'+esc(s.date)+'</div><div><span class="ic">◉</span>'+esc(s.city)+'</div><div><span class="ic">◈</span>主办：中华医学会 · CUA</div></div></section>'+
-    '<div class="site-banner"><img src="'+im.focus+'" alt="'+esc(s.name)+'大会主视觉横幅"></div>'+
-    '<section class="section"><div class="section__head"><div><div class="section__kicker">会议导航</div><h2 class="section__title">会议信息与在线服务</h2></div><p class="section__sub">点击下方栏目查看详细信息，所有内容均依据大会官网实际信息整理。</p></div>'+
-    '<div class="cards" style="grid-template-columns:repeat(4,1fr)">'+subPages.map(function(n,i){return '<div class="card" data-go="'+site+':'+n[0]+'"><span class="card__no">'+String(i+1).padStart(2,'0')+' / '+esc(n[0].toUpperCase())+'</span><h3 class="card__title">'+esc(n[1])+'</h3><p class="card__en">'+esc(s.en)+'</p><div class="card__foot"><div class="card__meta"><span class="card__city">'+esc(s.city)+'</span><span class="card__date">'+esc(s.date)+'</span></div><span class="card__go">↗</span></div></div>';}).join('')+'</div></section>'+
-    '<footer class="foot"><div class="foot__grid"><div class="foot__big">'+esc(s.short)+'</div><div class="foot__col"><h5>大会网站</h5><p>www.cmacua.com<br>'+esc(s.short)+' · '+esc(s.date)+'</p></div><div class="foot__col"><h5>返回</h5><p><a href="#" data-go="home" style="color:var(--accent)">← 返回门户首页</a></p></div></div><div class="foot__bar"><span>© 2026 CMA / CUA</span><span>'+esc(s.en)+'</span></div></footer></main>';
+function panelLabel(site,pageKey){
+  var s=SITES[site];
+  if(pageKey==='home')return '大会总览';
+  var label='大会总览';
+  s.nav.forEach(function(n){if(n[0]===pageKey)label=n[1];});
+  return label;
 }
-function renderPage(site,pageKey){
-  var s=SITES[site],p=s.pages[pageKey],navLabel='',im=IMG[site];
-  s.nav.forEach(function(n){if(n[0]===pageKey)navLabel=n[1];});
-  var h='<div class="subnav"><div class="subnav__inner"><a class="subnav__brand" href="#" data-go="'+site+'"><span class="mini-mark">'+esc(s.short.slice(0,2))+'</span>'+esc(s.name)+'</a>'+
-    '<nav class="subnav__links">'+s.nav.map(function(n){return '<a href="#" data-go="'+site+':'+n[0]+'" class="'+(n[0]===pageKey?'active':'')+'">'+esc(n[1])+'</a>';}).join('')+'</nav>'+
-    '<a class="subnav__back" href="#" data-go="'+site+'">← 会议首页</a></div></div>'+
-    '<main class="page"><section class="subhero" data-big="'+esc(p.en.slice(0,12).toUpperCase())+'"><img class="subhero__img" src="'+im.focus+'" alt="'+esc(s.name)+'主视觉"><div class="subhero__crumb">'+crumb(site,pageKey,navLabel)+'</div><div class="subhero__tag">'+esc(p.kicker)+'</div>'+
-    '<h1>'+esc(p.title)+'</h1><div class="subhero__en">'+esc(p.en)+'</div></section>'+
-    '<section class="section"><div class="prose">';
-  /* 欢迎致辞/基本信息/组织机构等页面顶部展示原图 */
-  if(['welcome','info','org','home'].indexOf(pageKey)!==-1||pageKey==='register'){
-    h+='<figure class="page-hero-img" style="margin:0 0 28px"><img src="'+(im.info||im.focus)+'" alt="'+esc(s.name)+'会议图片" style="width:100%;max-height:260px;object-fit:cover;object-position:center;border:1px solid var(--line);border-radius:var(--radius);display:block"><figcaption style="font:500 10px var(--font-mono);color:var(--ink-soft);margin-top:8px;text-align:right">图片来源：'+esc(s.name)+'官方网站</figcaption></figure>';
+function renderShell(site,pageKey){
+  var s=SITES[site],im=IMG[site];
+  var items=s.nav.map(function(n,i){
+    var active=(n[0]===pageKey)?' active':'';
+    return '<button class="side__item'+active+'" data-panel="'+site+':'+n[0]+'"><span class="side__num">'+String(i+1).padStart(2,'0')+'</span><span class="side__txt">'+esc(n[1])+'</span><span class="side__arrow">›</span></button>';
+  }).join('');
+  return '<div class="console"><aside class="side" id="sideNav" aria-label="会议栏目导航">'+
+    '<div class="side__brand"><div class="side__mark">'+esc(s.short.slice(0,2))+'</div><div><strong>'+esc(s.short)+'</strong><span>'+esc(s.name)+'</span></div><button class="side__close" data-close-side aria-label="关闭导航">×</button></div>'+
+    '<div class="side__meta"><div><b>◷</b>'+esc(s.date)+'</div><div><b>◉</b>'+esc(s.city)+'</div></div>'+
+    '<div class="side__label">全部栏目 · '+s.nav.length+' 项</div>'+
+    '<nav class="side__nav">'+items+'</nav>'+
+    '<div class="side__foot"><button class="side__home" data-go="home">← 返回门户首页</button><span class="side__copy">© 2026 CMA / CUA</span></div></aside>'+
+    '<div class="side-overlay" data-close-side></div>'+
+    '<div class="console__main"><header class="console__top"><button class="console__menu" data-open-side aria-label="打开导航">☰</button><div><div class="console__crumb">门户 / '+esc(s.short)+'</div><h1 class="console__title" id="panelTitle">'+esc(panelLabel(site,pageKey))+'</h1></div><span class="console__tag" id="panelTag">'+esc(s.tag)+'</span></header><div class="console__body" id="panelContent"></div></div></div>';
+}
+function renderPanel(site,pageKey){
+  var s=SITES[site],p=s.pages[pageKey],im=IMG[site];
+  if(pageKey==='home'||!p){
+    var facts=[['会议日期',s.date],['举办城市',s.city],['主办单位','中华医学会 · CUA'],['会议周期',s.tag]];
+    var links=s.nav.filter(function(n){return n[0]!=='home';}).map(function(n,i){return '<button class="section-link" data-panel="'+site+':'+n[0]+'"><b>'+String(i+1).padStart(2,'0')+'</b><span>'+esc(n[1])+'</span><i>→</i></button>';}).join('');
+    return '<section class="overview"><div class="overview__head"><div class="overview__kicker">'+esc(s.tag)+' · '+esc(s.en)+'</div><h2 class="overview__title">'+esc(s.name)+'</h2><p class="overview__lede">所有会议信息已按栏目整理在左侧导航中。点击任意栏目即可在当前页面查看，不会跳转到新页面。</p></div>'+
+      '<img class="overview__img" src="'+im.focus+'" alt="'+esc(s.name)+'主视觉">'+
+      '<dl class="fact-grid">'+facts.map(function(f){return '<div><dt>'+esc(f[0])+'</dt><dd>'+esc(f[1])+'</dd></div>';}).join('')+'</dl>'+
+      '<div><div class="side__label">栏目速览</div><div class="section-links">'+links+'</div></div></section>';
+  }
+  var h='<section class="panel-page"><div class="panel-page__head"><div class="section__kicker">'+esc(p.kicker||'')+'</div><h2>'+esc(p.title)+'</h2><div class="en">'+esc(p.en)+'</div></div>';
+  if(['welcome','info','org','register'].indexOf(pageKey)!==-1){
+    h+='<figure style="margin:0 0 26px"><img class="page-hero-img" src="'+(im.info||im.focus)+'" alt="'+esc(s.name)+'会议图片" style="margin:0"><figcaption style="font:500 10px var(--font-mono);color:var(--ink-soft);margin-top:8px;text-align:right">图片来源：'+esc(s.name)+'官方网站</figcaption></figure>';
   }
   if(p.stats)h+=renderStats(p.stats);
   if(p.fees)h+=renderFees(p.fees);
-  if(p.agenda)h+='<div class="site-banner" style="margin:0 0 28px"><img src="'+im.focus+'" alt="'+esc(s.name)+'大会会场主视觉" style="max-height:220px"></div>'+renderProgram(p);
+  if(p.agenda)h+='<div class="site-banner" style="margin:0 0 24px"><img src="'+im.focus+'" alt="'+esc(s.name)+'大会主视觉" style="max-height:200px"></div>'+renderProgram(p);
   if(p.people)h+=renderPeople(p.people);
   if(p.blocks)h+=renderBlocks(p.blocks);
   if(p.notices)h+=renderNotices(p.notices);
-  h+='</div></section>'+
-    '<footer class="foot"><div class="foot__grid"><div class="foot__big">'+esc(s.short)+'</div><div class="foot__col"><h5>会议信息</h5><p>'+esc(s.date)+'<br>'+esc(s.city)+'</p></div><div class="foot__col"><h5>返回</h5><p><a href="#" data-go="'+site+'" style="color:var(--accent)">← '+esc(s.short)+'首页</a> · <a href="#" data-go="home" style="color:var(--accent)">门户首页</a></p></div></div><div class="foot__bar"><span>© 2026 CMA / CUA</span><span>'+esc(p.en)+'</span></div></footer></main>';
-  return h;
+  return h+'</section>';
+}
+function showPanel(site,pageKey,setHash){
+  var s=SITES[site];if(!s)return;
+  var box=document.getElementById('panelContent');if(!box)return;
+  box.innerHTML=renderPanel(site,pageKey);
+  var label=panelLabel(site,pageKey);
+  document.getElementById('panelTitle').textContent=label;
+  var tag=document.getElementById('panelTag');if(tag)tag.textContent=s.tag;
+  document.querySelectorAll('.side__item').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-panel')===site+':'+pageKey);});
+  document.getElementById('labCrumb').textContent=s.name+' · '+label;
+  var sc=document.querySelector('.console__body');if(sc)sc.scrollTop=0;
+  document.body.classList.remove('side-open');
+  if(setHash!==false)location.hash=site+':'+pageKey;
 }
 
 /* ==================== ROUTER ==================== */
@@ -730,9 +816,8 @@ function navigate(target){
   body.setAttribute('data-site',site);
   document.getElementById('view-home').classList.remove('active');
   var vs=document.getElementById('view-site');vs.classList.add('active');
-  document.getElementById('siteContent').innerHTML=(page==='home')?renderHome(site):(s.pages[page]?renderPage(site,page):renderHome(site));
-  var label=page==='home'?s.short:(function(){var l=s.short;s.nav.forEach(function(n){if(n[0]===page)l=n[1];});return l;})();
-  document.getElementById('labCrumb').textContent=s.name+' · '+label;
+  document.getElementById('siteContent').innerHTML=renderShell(site,page);
+  showPanel(site,page,false);
   location.hash=target;
   window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -748,6 +833,17 @@ document.addEventListener('click',function(e){
     document.getElementById('labCrumb').textContent='CUA2026 · '+(lang==='en'?'English 入口（原图热区）':'简体中文入口（原图热区）');
     return;
   }
+  var panel=e.target.closest('[data-panel]');
+  if(panel){
+    e.preventDefault();
+    var t=panel.getAttribute('data-panel').split(':');
+    showPanel(t[0],t[1]||'home');
+    return;
+  }
+  var open=e.target.closest('[data-open-side]');
+  if(open){e.preventDefault();document.body.classList.add('side-open');return;}
+  var close=e.target.closest('[data-close-side]');
+  if(close){e.preventDefault();document.body.classList.remove('side-open');return;}
   var el=e.target.closest('[data-go]');
   if(el){e.preventDefault();navigate(el.getAttribute('data-go'));return;}
   var sb=e.target.closest('.scheme-btn');
