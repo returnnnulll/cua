@@ -403,28 +403,13 @@ body[data-site="jieshi"] .fee-row{border-left:4px solid var(--accent)}
 .panel-page__head .en{font:400 13px var(--font-mono);color:var(--ink-soft)}
 .lab{left:auto;right:20px;transform:none;width:min(92vw,760px)}
 
-/* --- 移动端悬浮导航 dock --- */
-.dock{display:none;position:fixed;flex-direction:column;gap:8px}
-.dock__handle{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:7px 14px;border-radius:14px;background:var(--accent);color:#fff;box-shadow:0 10px 24px rgba(0,0,0,.22);font-weight:700}
-.dock__dot{width:7px;height:7px;border-radius:50%;background:#fff;opacity:.85;flex:0 0 auto}
-.dock__label{flex:1;text-align:left;font-size:13px}
-.dock__chev{font-size:16px;transition:transform .25s}
-body.dock-open .dock__chev{transform:rotate(180deg)}
-.dock__panel{display:none;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:0 16px 40px rgba(0,0,0,.26);max-height:58vh;overflow-y:auto}
-body.dock-open .dock__panel{display:block}
-.dock__title{font:600 9px var(--font-mono);letter-spacing:.12em;color:var(--accent);margin-bottom:8px}
-.dock__grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
-.dock__item{display:flex;align-items:center;gap:6px;padding:9px 8px;border:1px solid var(--line);border-radius:10px;background:var(--surface);text-align:left;color:var(--ink-soft)}
-.dock__item.active{background:var(--accent);color:#fff;border-color:var(--accent)}
-.dock__item b{font:600 9px var(--font-mono);opacity:.7}
-.dock__item span{font-size:12px;font-weight:700;line-height:1.25}
-.dock__foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:9px;border-top:1px solid var(--line)}
-.dock__home{font:600 10px var(--font-mono);color:var(--accent)}
-.dock__schemes{display:flex;gap:6px}
-.dock__scheme{flex:0 0 20px;min-width:0;width:20px;height:20px;padding:0;border-radius:50%;border:2px solid transparent;display:grid;place-items:center}
-.dock__scheme[aria-pressed="true"]{border-color:var(--ink);transform:scale(1.1)}
-.dock__scrim{display:none;position:fixed;inset:0;background:rgba(4,12,20,.42);z-index:410}
-body.dock-open .dock__scrim{display:block}
+/* --- 移动端极简底部导航条 --- */
+.dock{display:none}
+.dock__item{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:52px;padding:6px 7px;border-radius:9px;background:transparent;color:var(--ink-soft);border:1px solid transparent;transition:background .18s,color .18s}
+.dock__item.active{color:var(--accent);background:var(--line-soft);border-color:var(--line)}
+.dock__ico{width:16px;height:16px;display:grid;place-items:center}
+.dock__ico svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.dock__txt{font-size:10px;font-weight:600;white-space:nowrap}
 
 /* ============================================================
    7. RESPONSIVE
@@ -434,11 +419,12 @@ body.dock-open .dock__scrim{display:block}
   .console{grid-template-columns:1fr}
   .side,.side-overlay{display:none}
   .console__menu{display:none}
-  .dock{display:flex;left:50%;right:auto;bottom:12px;transform:translateX(-50%);width:min(320px,calc(100vw - 28px));z-index:420}
+  .dock{position:fixed;display:flex;left:0;right:0;bottom:0;z-index:420;height:54px;padding:4px 8px;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.06);overflow-x:auto;scrollbar-width:none}
+  .dock::-webkit-scrollbar{display:none}
   .lab{display:none}
   .console__main{grid-column:1}
   .console__top{padding:10px 14px}
-  .console__body{padding:16px 14px 120px}
+  .console__body{padding:16px 14px 80px}
   .fact-grid{grid-template-columns:repeat(2,1fr)}
   .hero{grid-template-columns:1fr;gap:34px}.hero__art{width:min(100%,420px);margin:0 auto;overflow:hidden}
   body[data-scheme="eastern"] .hero{grid-template-columns:1fr}body[data-scheme="eastern"] .hero__art{order:-1}
@@ -783,20 +769,34 @@ function panelLabel(site,pageKey){
   s.nav.forEach(function(n){if(n[0]===pageKey)label=n[1];});
   return label;
 }
+function dockShort(key,name){
+  var m={home:'首页',welcome:'致辞',org:'组织',info:'信息',program:'日程',register:'注册',speaker:'讲者',hotel:'酒店',abstract:(name.indexOf('投稿')>-1?'投稿':'评审'),contact:'联系'};
+  return m[key]||name.replace(/大会|网站/g,'').slice(0,2);
+}
+function dockIcon(key){
+  var p={
+    home:'<path d="M2 7l6-5 6 5v7H2z"/><path d="M6 14V9h4v5"/>',
+    welcome:'<circle cx="8" cy="4" r="2"/><path d="M4 14c0-3 1.8-5 4-5s4 2 4 5"/>',
+    org:'<circle cx="8" cy="3" r="1.5"/><circle cx="3" cy="13" r="1.5"/><circle cx="13" cy="13" r="1.5"/><path d="M8 5v3H3v3M8 8h5v3"/>',
+    info:'<circle cx="8" cy="8" r="6"/><path d="M8 7v5M8 4.5v.2"/>',
+    program:'<rect x="2" y="3" width="12" height="11" rx="1"/><path d="M2 6h12M5 9h3M5 11h6"/>',
+    register:'<path d="M11 2l3 3-8 8H3v-3z"/><path d="M9 4l3 3"/>',
+    speaker:'<circle cx="8" cy="5" r="2.5"/><path d="M3 14c0-3 2.2-5 5-5s5 2 5 5"/>',
+    hotel:'<path d="M2 14V4h8v10M10 8h4v6"/><path d="M4 6h2M4 9h2M4 12h2M12 10h1"/>',
+    abstract:'<path d="M4 2h6l2 2v10H4z"/><path d="M6 8l1.5 1.5L10 7"/>',
+    contact:'<rect x="2" y="3" width="12" height="10" rx="1"/><path d="M2 5l6 4 6-4"/>'
+  };
+  return '<svg viewBox="0 0 16 16" aria-hidden="true">'+(p[key]||p.info)+'</svg>';
+}
 function renderShell(site,pageKey){
   var s=SITES[site],im=IMG[site],label=panelLabel(site,pageKey);
   var items=s.nav.map(function(n,i){
     var active=(n[0]===pageKey)?' active':'';
     return '<button class="side__item'+active+'" data-panel="'+site+':'+n[0]+'"><span class="side__num">'+String(i+1).padStart(2,'0')+'</span><span class="side__txt">'+esc(n[1])+'</span><span class="side__arrow">›</span></button>';
   }).join('');
-  var dockItems=s.nav.map(function(n,i){
+  var dockItems=s.nav.map(function(n){
     var active=(n[0]===pageKey)?' active':'';
-    return '<button class="dock__item'+active+'" data-panel="'+site+':'+n[0]+'"><b>'+String(i+1).padStart(2,'0')+'</b><span>'+esc(n[1])+'</span></button>';
-  }).join('');
-  var schemeNames={clinical:'临床精密',theatre:'手术剧场',eastern:'东方学术',assembly:'活力集会'};
-  var currentScheme=document.body.getAttribute('data-scheme')||'clinical';
-  var schemeItems=Object.keys(schemeNames).map(function(k){
-    return '<button class="scheme-btn dock__scheme" data-set="'+k+'" aria-pressed="'+(k===currentScheme)+'" title="'+schemeNames[k]+'"><span class="scheme-btn__dot"></span></button>';
+    return '<button class="dock__item'+active+'" data-panel="'+site+':'+n[0]+'" aria-label="'+esc(n[1])+'"><span class="dock__ico">'+dockIcon(n[0])+'</span><span class="dock__txt">'+esc(dockShort(n[0],n[1]))+'</span></button>';
   }).join('');
   return '<div class="console"><aside class="side" id="sideNav" aria-label="会议栏目导航">'+
     '<div class="side__brand"><div class="side__mark">'+esc(s.short.slice(0,2))+'</div><div><strong>'+esc(s.short)+'</strong><span>'+esc(s.name)+'</span></div><button class="side__close" data-close-side aria-label="关闭导航">×</button></div>'+
@@ -806,10 +806,7 @@ function renderShell(site,pageKey){
     '<div class="side__foot"><button class="side__home" data-go="home">← 返回门户首页</button><span class="side__copy">© 2026 CMA / CUA</span></div></aside>'+
     '<div class="side-overlay" data-close-side></div>'+
     '<div class="console__main"><header class="console__top"><button class="console__menu" data-open-side aria-label="打开导航">☰</button><div><div class="console__crumb">门户 / '+esc(s.short)+'</div><h1 class="console__title" id="panelTitle">'+esc(label)+'</h1></div><span class="console__tag" id="panelTag">'+esc(s.tag)+'</span></header><div class="console__body" id="panelContent"></div></div>'+
-    '<div class="dock" id="mobileDock"><button class="dock__handle" data-toggle-dock aria-expanded="false"><span class="dock__dot"></span><span class="dock__label" id="dockLabel">'+esc(label)+'</span><span class="dock__chev">⌃</span></button>'+
-    '<div class="dock__panel"><div class="dock__title">全部栏目 · 点击原地切换</div><div class="dock__grid">'+dockItems+'</div>'+
-    '<div class="dock__foot"><button class="dock__home" data-go="home">← 门户首页</button><div class="dock__schemes" aria-label="首页风格">'+schemeItems+'</div></div></div></div>'+
-    '<div class="dock__scrim" data-close-dock></div></div>';
+    '<nav class="dock" id="mobileDock" aria-label="底部栏目导航">'+dockItems+'</nav></div>';
 }
 function renderPanel(site,pageKey){
   var s=SITES[site],p=s.pages[pageKey],im=IMG[site];
